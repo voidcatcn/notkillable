@@ -1,0 +1,3 @@
+rootProject.name = 'notkillable-forge-legacy-modern'
+include(':1.14.4')
+include(':1.16.5')

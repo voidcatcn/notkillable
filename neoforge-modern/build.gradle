@@ -1,0 +1,80 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.147' apply false
+}
+
+def neoForgeVersionFor = { String mc ->
+    if (mc == '1.21.1') return '21.1.268'
+    if (mc == '1.21.11') return '21.11.48'
+    if (mc == '26.3') return '26.3.0.119'
+    throw new GradleException("No NeoForge version mapped for Minecraft ${mc}")
+}
+
+def javaFor = { String mc -> mc == '26.3' ? 25 : 21 }
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'net.neoforged.moddev'
+
+    group = rootProject.group
+    version = rootProject.version
+    base.archivesName = "notkillable-neoforge-${project.name}"
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(javaFor(project.name))
+        withSourcesJar()
+    }
+
+    def sharedRoot = project.name == '26.3' ? '../shared/modern-26.3' : (project.name == '1.21.11' ? '../shared/modern-1.21.11' : '../shared/modern')
+    sourceSets.main {
+        java.srcDir rootProject.file("${sharedRoot}/src/main/java")
+        java.srcDir rootProject.file('../platforms/neoforge/src/main/java')
+        resources.srcDir rootProject.file('../neoforge-modern/src/main/resources')
+    }
+
+    neoForge {
+        version = neoForgeVersionFor(project.name)
+
+        runs {
+            server {
+                server()
+            }
+        }
+    }
+
+    def modVersion = project.version.toString()
+    def loaderRangeFor = { String mc ->
+        if (mc == '1.21.1' || mc == '1.21.11' || mc == '26.3') return '[4,)'
+        throw new GradleException("No NeoForge loader range mapped for Minecraft ${mc}")
+    }
+    def neoRangeFor = { String mc ->
+        if (mc == '1.21.1') return '[21.1.0,21.2)'
+        if (mc == '1.21.11') return '[21.11.0,21.12)'
+        if (mc == '26.3') return '[26.3.0,26.4)'
+        throw new GradleException("No NeoForge range mapped for Minecraft ${mc}")
+    }
+    def minecraftRangeFor = { String mc ->
+        if (mc == '1.21.1') return '[1.21.1,1.21.2)'
+        if (mc == '1.21.11') return '[1.21.11,1.22)'
+        if (mc == '26.3') return '[26.3,26.4)'
+        throw new GradleException("No Minecraft range mapped for ${mc}")
+    }
+    tasks.named('processResources', ProcessResources) {
+        inputs.property('modVersion', modVersion)
+        inputs.property('loaderRange', loaderRangeFor(project.name))
+        inputs.property('neoRange', neoRangeFor(project.name))
+        inputs.property('minecraftRange', minecraftRangeFor(project.name))
+        filesMatching('META-INF/neoforge.mods.toml') {
+            expand(
+                    version: modVersion,
+                    neoforge_loader_range: loaderRangeFor(project.name),
+                    neoforge_range: neoRangeFor(project.name),
+                    minecraft_range: minecraftRangeFor(project.name)
+            )
+        }
+    }
+}
+
+
+
+

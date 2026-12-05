@@ -1,0 +1,93 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '4.+', changing: true
+    }
+}
+
+def forgeVersionFor = { String mc ->
+    if (mc == '1.14.4') return '1.14.4-28.2.30'
+    if (mc == '1.16.5') return '1.16.5-36.2.42'
+    throw new GradleException("No Forge version mapped for Minecraft ${mc}")
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'net.minecraftforge.gradle'
+
+    group = 'io.github.voidcatcn'
+    version = '1.0.0'
+    archivesBaseName = "notkillable-forge-${project.name}"
+
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+
+    def legacyNames = project.name == '1.14.4' || project.name == '1.16.5'
+def sharedRoot = legacyNames ? '../shared/modern-1.14.4' : '../shared/modern'
+def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (project.name == '1.16.5' ? '../platforms/forge-1.16.5' : '../platforms/forge')
+    sourceSets.main {
+        java.srcDir rootProject.file("${sharedRoot}/src/main/java")
+        java.srcDir rootProject.file("${platformRoot}/src/main/java")
+        resources.srcDir rootProject.file('../platforms/forge/src/main/resources')
+        java.exclude 'io/github/voidcatcn/notkillable/mixin/**'
+    }
+
+    minecraft {
+        mappings channel: 'official', version: project.name
+    }
+
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+
+    dependencies {
+        minecraft "net.minecraftforge:forge:${forgeVersionFor(project.name)}"
+    }
+
+    def loaderRangeFor = { String mc ->
+        if (mc == '1.14.4') return '[28,)'
+        if (mc == '1.16.5') return '[36,)'
+        throw new GradleException("No Forge loader range mapped for Minecraft ${mc}")
+    }
+
+    def minecraftRangeFor = { String mc ->
+        if (mc == '1.14.4') return '[1.14.4,1.15)'
+        if (mc == '1.16.5') return '[1.16.5,1.17)'
+        throw new GradleException("No Minecraft range mapped for ${mc}")
+    }
+
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'loaderRange', loaderRangeFor(project.name)
+        inputs.property 'minecraftRange', minecraftRangeFor(project.name)
+        filesMatching('META-INF/mods.toml') {
+            expand(
+                    version: project.version,
+                    forge_loader_range: loaderRangeFor(project.name),
+                    minecraft_range: minecraftRangeFor(project.name)
+            )
+        }
+    }
+
+    jar {
+        manifest {
+            attributes(
+                    'Specification-Title': 'notkillable',
+                    'Specification-Vendor': 'voidcatcn',
+                    'Specification-Version': '1',
+                    'Implementation-Title': project.name,
+                    'Implementation-Version': project.version,
+                    'Implementation-Vendor': 'voidcatcn'
+            )
+        }
+    }
+}
+
+
+
+
+

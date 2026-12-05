@@ -1,0 +1,26 @@
+# Gradle / IDE
+.gradle/
+**/.gradle/
+**/build/
+**/run/
+**/runs/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Generated local files
+*.log
+*.hprof
+/out/
+/dist/
+/gradle-wrapper.jar
+/gradle-wrapper.properties
+# Legacy copied templates that are not used by the active builds
+/forge-modern/src/main/resources/
+/gradle-wrapper.jar
+/gradle-wrapper.properties

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "notkillable",
+  "version": "${version}",
+  "name": "NotKillable",
+  "description": "/kill protection for selected players.",
+  "authors": ["voidcatcn"],
+  "license": "MPL-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.voidcatcn.notkillable.NotKillableFabric"]
+  },
+  "mixins": ["notkillable.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}"
+  }
+}
+

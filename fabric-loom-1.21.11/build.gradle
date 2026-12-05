@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'fabric-loom' version '1.13.6' apply false
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'fabric-loom'
+
+    group = rootProject.group
+    version = rootProject.version
+    base.archivesName = "notkillable-fabric-${project.name}"
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        withSourcesJar()
+    }
+
+    sourceSets.main {
+        java.srcDir rootProject.file('../shared/modern-1.21.11/src/main/java')
+        java.srcDir rootProject.file('../platforms/fabric/src/main/java')
+        resources.srcDir rootProject.file('../shared/modern/src/main/resources')
+        resources.srcDir rootProject.file('../platforms/fabric/src/main/resources')
+    }
+
+    dependencies {
+        minecraft 'com.mojang:minecraft:1.21.11'
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.18.2'
+    }
+
+    loom {
+        mixin {
+            useLegacyMixinAp.set(true)
+            defaultRefmapName.set('notkillable.refmap.json')
+        }
+    }
+
+    def modVersion = project.version.toString()
+    def minecraftVersion = project.name
+    tasks.named('processResources', ProcessResources) {
+        inputs.property('modVersion', modVersion)
+        inputs.property('minecraftVersion', minecraftVersion)
+        filesMatching('fabric.mod.json') {
+            expand(
+                    version: modVersion,
+                    minecraft_version: minecraftVersion
+            )
+        }
+    }
+}
+

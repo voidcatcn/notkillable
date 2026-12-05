@@ -1,0 +1,16 @@
+pluginManagement {
+    repositories {
+        maven("https://maven.minecraftforge.net/")
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "notkillable-forge-modern"
+include(":1.18.2")
+include(":1.20.1")
+include(":1.21.1")

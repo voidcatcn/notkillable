@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "${forge_loader_range}"
+license = "MPL-2.0"
+issueTrackerURL = "https://github.com/voidcatcn/notkillable/issues"
+
+[[mods]]
+modId = "notkillable"
+version = "${version}"
+displayName = "NotKillable"
+authors = "voidcatcn"
+description = '''Prevents the vanilla /kill command from killing selected players.'''
+
+[[dependencies.notkillable]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_loader_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.notkillable]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "BOTH"

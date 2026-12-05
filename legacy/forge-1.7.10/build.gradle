@@ -1,0 +1,51 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+    }
+}
+
+apply plugin: 'forge'
+
+group = 'io.github.voidcatcn'
+version = '1.0.0'
+archivesBaseName = 'notkillable-forge-1.7.10'
+
+sourceCompatibility = '1.8'
+targetCompatibility = '1.8'
+
+minecraft {
+    version = '1.7.10-10.13.4.1614-1.7.10'
+    runDir = 'run'
+}
+
+jar {
+    manifest {
+        attributes(
+                'Specification-Title': 'notkillable',
+                'Specification-Vendor': 'voidcatcn',
+                'Specification-Version': '1',
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'voidcatcn'
+        )
+    }
+}
+
+tasks.whenTaskAdded { task ->
+    if (task.name == 'downloadClient' || task.name == 'downloadServer') {
+        task.enabled = false
+    }
+}
+
+afterEvaluate {
+    tasks.getByName('downloadClient').enabled = true
+    tasks.getByName('downloadServer').enabled = true
+    tasks.getByName('downloadClient').url = new net.minecraftforge.gradle.delayed.DelayedString(project, 'https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar')
+    tasks.getByName('downloadServer').url = new net.minecraftforge.gradle.delayed.DelayedString(project, 'https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar')
+}
+
+
