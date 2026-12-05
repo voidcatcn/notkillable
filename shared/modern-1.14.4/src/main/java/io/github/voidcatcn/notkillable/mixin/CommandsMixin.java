@@ -1,6 +1,7 @@
 package io.github.voidcatcn.notkillable.mixin;
 
 import com.mojang.brigadier.CommandDispatcher;
+import io.github.voidcatcn.notkillable.KillCommandOverride;
 import io.github.voidcatcn.notkillable.NotKillableCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
@@ -19,5 +20,8 @@ public abstract class CommandsMixin {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void notkillable$registerCommands(CallbackInfo info) {
         NotKillableCommand.register(dispatcher);
+        KillCommandOverride.register(dispatcher);
     }
 }
+
+

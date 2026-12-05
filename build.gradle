@@ -63,6 +63,7 @@ subprojects {
 
     def sharedJavaRoot = project.name == '26.3' ? 'shared/modern-26.3/src/main/java' : 'shared/modern/src/main/java'
     sourceSets.main {
+        java.srcDir rootProject.file('shared/common/src/main/java')
         java.srcDir rootProject.file(sharedJavaRoot)
         resources.srcDir rootProject.file('shared/modern/src/main/resources')
     }
@@ -125,6 +126,7 @@ tasks.register('buildAll') {
     description = 'Builds every configured loader/version artifact.'
     dependsOn subprojects.collect { it.tasks.named('build') }
 }
+
 
 
 

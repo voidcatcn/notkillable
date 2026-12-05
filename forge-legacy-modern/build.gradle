@@ -29,6 +29,7 @@ subprojects {
 def sharedRoot = legacyNames ? '../shared/modern-1.14.4' : '../shared/modern'
 def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (project.name == '1.16.5' ? '../platforms/forge-1.16.5' : '../platforms/forge')
     sourceSets.main {
+        java.srcDir rootProject.file('../shared/common/src/main/java')
         java.srcDir rootProject.file("${sharedRoot}/src/main/java")
         java.srcDir rootProject.file("${platformRoot}/src/main/java")
         resources.srcDir rootProject.file('../platforms/forge/src/main/resources')
@@ -86,6 +87,7 @@ def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (pro
         }
     }
 }
+
 
 
 

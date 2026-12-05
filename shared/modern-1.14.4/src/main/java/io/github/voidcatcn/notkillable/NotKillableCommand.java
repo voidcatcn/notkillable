@@ -20,19 +20,40 @@ public final class NotKillableCommand {
         dispatcher.register(Commands.literal("notkillable")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("player", EntityArgument.players())
-                        .executes(context -> apply(context, true))
+                        .executes(context -> applyProtection(context, true))
                         .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                .executes(context -> apply(
+                                .executes(context -> applyProtection(
+                                        context,
+                                        BoolArgumentType.getBool(context, "enabled"))))));
+
+        dispatcher.register(Commands.literal("selfkillable")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("player", EntityArgument.players())
+                        .executes(context -> applySelfKill(context, true))
+                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                .executes(context -> applySelfKill(
                                         context,
                                         BoolArgumentType.getBool(context, "enabled"))))));
     }
 
-    private static int apply(CommandContext<CommandSource> context, boolean enabled)
+    private static int applyProtection(CommandContext<CommandSource> context, boolean enabled)
             throws CommandSyntaxException {
         Collection<ServerPlayerEntity> players = EntityArgument.getPlayers(context, "player");
         int changed = 0;
         for (ServerPlayerEntity player : players) {
             if (NotKillableState.setProtected(player, enabled)) {
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    private static int applySelfKill(CommandContext<CommandSource> context, boolean enabled)
+            throws CommandSyntaxException {
+        Collection<ServerPlayerEntity> players = EntityArgument.getPlayers(context, "player");
+        int changed = 0;
+        for (ServerPlayerEntity player : players) {
+            if (NotKillableState.setSelfKillable(player, enabled)) {
                 changed++;
             }
         }

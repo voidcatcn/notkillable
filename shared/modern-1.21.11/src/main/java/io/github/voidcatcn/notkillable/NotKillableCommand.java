@@ -12,7 +12,7 @@ import net.minecraft.server.permissions.Permissions;
 
 import java.util.Collection;
 
-/** Registers {@code /notkillable <player> [enabled]} for command game-master permission. */
+/** 1.21.11 command implementation. */
 public final class NotKillableCommand {
     private NotKillableCommand() {
     }
@@ -21,19 +21,40 @@ public final class NotKillableCommand {
         dispatcher.register(Commands.literal("notkillable")
                 .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("player", EntityArgument.players())
-                        .executes(context -> apply(context, true))
+                        .executes(context -> applyProtection(context, true))
                         .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                .executes(context -> apply(
+                                .executes(context -> applyProtection(
+                                        context,
+                                        BoolArgumentType.getBool(context, "enabled"))))));
+
+        dispatcher.register(Commands.literal("selfkillable")
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .then(Commands.argument("player", EntityArgument.players())
+                        .executes(context -> applySelfKill(context, true))
+                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                .executes(context -> applySelfKill(
                                         context,
                                         BoolArgumentType.getBool(context, "enabled"))))));
     }
 
-    private static int apply(CommandContext<CommandSourceStack> context, boolean enabled)
+    private static int applyProtection(CommandContext<CommandSourceStack> context, boolean enabled)
             throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "player");
         int changed = 0;
         for (ServerPlayer player : players) {
             if (NotKillableState.setProtected(player, enabled)) {
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    private static int applySelfKill(CommandContext<CommandSourceStack> context, boolean enabled)
+            throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "player");
+        int changed = 0;
+        for (ServerPlayer player : players) {
+            if (NotKillableState.setSelfKillable(player, enabled)) {
                 changed++;
             }
         }

@@ -1,6 +1,7 @@
 package io.github.voidcatcn.notkillable.mixin;
 
 import io.github.voidcatcn.notkillable.NotKillableState;
+import io.github.voidcatcn.notkillable.SelfKillContext;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -15,8 +16,12 @@ public abstract class EntityKillMixin {
     @Inject(method = "kill", at = @At("HEAD"), cancellable = true)
     private void notkillable$cancelKill(ServerLevel level, CallbackInfo info) {
         if ((Object) this instanceof ServerPlayer
-                && NotKillableState.isProtected((ServerPlayer) (Object) this)) {
+                && NotKillableState.isProtected((ServerPlayer) (Object) this)
+                && !SelfKillContext.isAllowed(this)) {
             info.cancel();
         }
     }
 }
+
+
+

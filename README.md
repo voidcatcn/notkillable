@@ -5,10 +5,14 @@
 ## 功能
 
 - `/notkillable <player>`：开启 `/kill` 保护。
-- `/notkillable <player> true`：显式开启。
+- `/notkillable <player> true`：显式开启保护。
 - `/notkillable <player> false`：关闭保护。
-- 仅 OP / permission level 2 或对应的 `COMMANDS_GAMEMASTER` 权限可执行。
-- 保护状态写入实体持久标签 / 持久 NBT，重启服务器后仍保留。
+- `/selfkillable <player>`：允许目标玩家通过 `/kill` 杀死自己。
+- `/selfkillable <player> true`：显式允许自杀。
+- `/selfkillable <player> false`：禁止目标玩家自杀。
+- 两条命令都仅 OP / permission level 2 或对应的 `COMMANDS_GAMEMASTER` 权限可执行。
+- 保护与自杀许可写入实体持久标签 / 持久 NBT，重启服务器后仍保留。
+- `selfkillable` 不会解除 `/notkillable` 保护：只豁免“执行者就是目标玩家”的自我 `/kill`，其他玩家或控制台仍无法杀死受保护玩家。
 - 只拦截原版 `/kill` 路径，不取消摔伤、岩浆、怪物等普通死因。
 
 ## 兼容矩阵
@@ -77,6 +81,7 @@ $env:GRADLE_USER_HOME = Join-Path $env:TEMP 'notkillable-gradle-home'
 - Fabric：命令注册与 `/kill` 拦截使用 Mixin。
 - Forge/NeoForge 1.17+：注册命令并监听 `LivingDeathEvent`，只识别 `genericKill` / `outOfWorld` 伤害来源。
 - 1.7.10/1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 与 `LivingDeathEvent`。
+- 所有版本都会重新注册 `/kill` 执行逻辑；仅当执行者与 protected 目标相同且 `selfkillable=true` 时传递线程级豁免标记。
 
 ## 测试状态
 
@@ -89,3 +94,4 @@ $env:GRADLE_USER_HOME = Join-Path $env:TEMP 'notkillable-gradle-home'
 ## 许可证
 
 MPL-2.0，见 `LICENSE`。
+

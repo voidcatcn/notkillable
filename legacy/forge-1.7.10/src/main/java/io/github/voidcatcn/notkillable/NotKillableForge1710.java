@@ -14,6 +14,7 @@ import net.minecraftforge.common.MinecraftForge;
 public final class NotKillableForge1710 {
     static final String MOD_ID = "notkillable";
     static final String TAG = "notkillable";
+    static final String SELF_TAG = "selfkillable";
 
     public NotKillableForge1710() {
         MinecraftForge.EVENT_BUS.register(this);
@@ -22,6 +23,20 @@ public final class NotKillableForge1710 {
     @Mod.EventHandler
     public void onServerStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new NotKillableCommand());
+        event.registerServerCommand(new SelfKillableCommand());
+        event.registerServerCommand(new KillCommandOverride());
+    }
+
+    static boolean isProtected(EntityPlayerMP player) {
+        return player.getEntityData().getBoolean(TAG);
+    }
+
+    static boolean isSelfKillable(EntityPlayerMP player) {
+        return player.getEntityData().getBoolean(SELF_TAG);
+    }
+
+    static void setSelfKillable(EntityPlayerMP player, boolean enabled) {
+        player.getEntityData().setBoolean(SELF_TAG, enabled);
     }
 
     @SubscribeEvent
@@ -31,9 +46,14 @@ public final class NotKillableForge1710 {
         }
         EntityPlayerMP player = (EntityPlayerMP) event.entityLiving;
         NBTTagCompound data = player.getEntityData();
-        if (data.getBoolean(TAG) && "outOfWorld".equals(event.source.getDamageType())) {
+        if (data.getBoolean(TAG) && "outOfWorld".equals(event.source.getDamageType())
+                && !SelfKillContext.isAllowed(player)) {
             event.setCanceled(true);
             player.setHealth(player.getMaxHealth());
         }
     }
 }
+
+
+
+

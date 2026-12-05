@@ -10,6 +10,12 @@ buildscript {
 
 apply plugin: 'forge'
 
+sourceSets {
+    main {
+        java.srcDir '../../shared/common/src/main/java'
+    }
+}
+
 group = 'io.github.voidcatcn'
 version = '1.0.0'
 archivesBaseName = 'notkillable-forge-1.7.10'
@@ -47,5 +53,6 @@ afterEvaluate {
     tasks.getByName('downloadClient').url = new net.minecraftforge.gradle.delayed.DelayedString(project, 'https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar')
     tasks.getByName('downloadServer').url = new net.minecraftforge.gradle.delayed.DelayedString(project, 'https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar')
 }
+
 
 

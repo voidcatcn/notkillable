@@ -41,6 +41,7 @@ subprojects {
     }
 
     sourceSets.main {
+        java.srcDir rootProject.file('../shared/common/src/main/java')
         java.srcDir rootProject.file('../shared/modern/src/main/java')
         java.srcDir rootProject.file('../platforms/forge/src/main/java')
         resources.srcDir rootProject.file('../platforms/forge/src/main/resources')
@@ -118,6 +119,7 @@ subprojects {
         }
     }
 }
+
 
 
 

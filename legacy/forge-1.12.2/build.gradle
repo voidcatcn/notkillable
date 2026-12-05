@@ -11,6 +11,12 @@ buildscript {
 apply plugin: 'java'
 apply plugin: 'net.minecraftforge.gradle'
 
+sourceSets {
+    main {
+        java.srcDir '../../shared/common/src/main/java'
+    }
+}
+
 group = 'io.github.voidcatcn'
 version = '1.0.0'
 archivesBaseName = 'notkillable-forge-1.12.2'
@@ -43,5 +49,6 @@ jar {
         )
     }
 }
+
 
 

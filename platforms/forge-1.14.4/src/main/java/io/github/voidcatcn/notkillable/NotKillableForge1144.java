@@ -1,5 +1,6 @@
 package io.github.voidcatcn.notkillable;
 
+
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.common.MinecraftForge;
@@ -20,6 +21,7 @@ public final class NotKillableForge1144 {
     @SubscribeEvent
     public void onServerStarting(FMLServerStartingEvent event) {
         NotKillableCommand.register(event.getCommandDispatcher());
+        KillCommandOverride.register(event.getCommandDispatcher());
     }
 
     @SubscribeEvent
@@ -29,9 +31,14 @@ public final class NotKillableForge1144 {
         }
         ServerPlayerEntity player = (ServerPlayerEntity) event.getEntityLiving();
         DamageSource source = event.getSource();
-        if (NotKillableState.isProtected(player) && NotKillableKillSource.isKillCommand(source)) {
+        if (NotKillableState.isProtected(player)
+                && NotKillableKillSource.isKillCommand(source)
+                && !SelfKillContext.isAllowed(player)) {
             event.setCanceled(true);
             player.setHealth(player.getMaxHealth());
         }
     }
 }
+
+
+
