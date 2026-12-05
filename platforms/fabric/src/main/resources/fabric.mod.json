@@ -6,9 +6,10 @@
   "description": "/kill protection for selected players.",
   "authors": ["voidcatcn"],
   "license": "MPL-2.0",
+  "icon": "notkillable.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["io.github.voidcatcn.notkillable.NotKillableFabric"]
+    "main": ["top.meali.notkillable.NotKillableFabric"]
   },
   "mixins": ["notkillable.mixins.json"],
   "depends": {
@@ -16,4 +17,6 @@
     "minecraft": "${minecraft_version}"
   }
 }
+
+
 

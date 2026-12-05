@@ -36,10 +36,16 @@ foreach ($Jar in $Jars) {
         if ($Text -match '\$\{') {
             throw "元数据仍包含未展开占位符: $Descriptor"
         }
+        if (-not ($Names -contains 'notkillable.png')) {
+            throw '缺少模组图标 notkillable.png'
+        }
+        if ($Text -notmatch 'notkillable\.png') {
+            throw "元数据未引用模组图标: $Descriptor"
+        }
 
         $SelfKillClasses = @(
-            'io/github/voidcatcn/notkillable/KillCommandOverride.class',
-            'io/github/voidcatcn/notkillable/SelfKillContext.class'
+            'top/meali/notkillable/KillCommandOverride.class',
+            'top/meali/notkillable/SelfKillContext.class'
         )
         foreach ($ClassEntry in $SelfKillClasses) {
             if (-not ($Names -contains $ClassEntry)) {
@@ -73,4 +79,6 @@ if ($Failed.Count -gt 0) {
     throw "产物校验失败:`n$($Failed -join "`n")"
 }
 Write-Host "`n共校验 $($Jars.Count) 个产物，全部通过。" -ForegroundColor Green
+
+
 

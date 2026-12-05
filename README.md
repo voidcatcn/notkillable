@@ -1,5 +1,9 @@
 # NotKillable
 
+- Maven group：`top.meali`
+- Java 根包：`top.meali.notkillable`
+- 模组图标：使用 Minecraft 原版命令方块、barrier 纹理和原版 ascii 字体生成
+
 一个服务端 Minecraft 模组：让指定玩家不再被原版 `/kill` 命令杀死。
 
 ## 功能
@@ -91,7 +95,13 @@ $env:GRADLE_USER_HOME = Join-Path $env:TEMP 'notkillable-gradle-home'
 - NeoForge 1.21.1、1.21.11、26.3
 - Forge 1.7.10、1.12.2、1.14.4、1.16.5、1.18.2、1.20.1、1.21.1
 
-## 许可证
+## 图标生成
 
-MPL-2.0，见 `LICENSE`。
+```powershell
+python .\scripts\generate-icon.py --client-jar <Minecraft客户端jar> --output <输出png>
+```
+
+脚本会直接读取客户端 jar 中的原版命令方块、barrier 和字体资源。
+
+## 许可证
 

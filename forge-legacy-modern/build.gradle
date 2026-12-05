@@ -18,7 +18,7 @@ subprojects {
     apply plugin: 'java'
     apply plugin: 'net.minecraftforge.gradle'
 
-    group = 'io.github.voidcatcn'
+    group = 'top.meali'
     version = '1.0.0'
     archivesBaseName = "notkillable-forge-${project.name}"
 
@@ -33,7 +33,7 @@ def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (pro
         java.srcDir rootProject.file("${sharedRoot}/src/main/java")
         java.srcDir rootProject.file("${platformRoot}/src/main/java")
         resources.srcDir rootProject.file('../platforms/forge/src/main/resources')
-        java.exclude 'io/github/voidcatcn/notkillable/mixin/**'
+        java.exclude 'top/meali/notkillable/mixin/**'
     }
 
     minecraft {
@@ -87,6 +87,7 @@ def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (pro
         }
     }
 }
+
 
 
 

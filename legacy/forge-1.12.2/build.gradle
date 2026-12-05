@@ -17,7 +17,7 @@ sourceSets {
     }
 }
 
-group = 'io.github.voidcatcn'
+group = 'top.meali'
 version = '1.0.0'
 archivesBaseName = 'notkillable-forge-1.12.2'
 
@@ -49,6 +49,7 @@ jar {
         )
     }
 }
+
 
 
 
