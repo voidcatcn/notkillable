@@ -1,24 +1,10 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/voidcatcn/notkillable/main/platforms/fabric/src/main/resources/notkillable.png" width="180" alt="NotKillable icon">
-</p>
+# NotKillable
 
-<h1 align="center">NotKillable</h1>
+> Keep selected players safe from the vanilla `/kill` command.
 
-<p align="center"><strong>Keep selected players safe from the vanilla <code>/kill</code> command.</strong></p>
+**Server-side · OP-managed · Persistent state · One jar per Minecraft major-version line**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/server--side-required-brightgreen" alt="Server-side required">
-  <img src="https://img.shields.io/badge/client--side-not%20required-blue" alt="Client-side not required">
-  <img src="https://img.shields.io/badge/license-MPL--2.0-orange" alt="MPL-2.0">
-</p>
-
-<p align="center">
-  <a href="https://github.com/voidcatcn/notkillable"><img src="https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white" alt="GitHub"></a>
-  <a href="https://github.com/voidcatcn/notkillable/releases"><img src="https://img.shields.io/badge/GitHub-Releases-181717?logo=github&logoColor=white" alt="Downloads"></a>
-  <a href="https://modrinth.com/mod/notkillable"><img src="https://img.shields.io/badge/Modrinth-NotKillable-00AF5C?logo=modrinth&logoColor=white" alt="Modrinth"></a>
-</p>
-
-<br>
+[GitHub](https://github.com/voidcatcn/notkillable) · [Releases](https://github.com/voidcatcn/notkillable/releases) · [Modrinth](https://modrinth.com/mod/notkillable)
 
 ---
 
@@ -29,8 +15,6 @@
 Administrators can protect any player with a single command. A separate self-kill permission allows a protected player to die through `/kill` only when they execute the command on themselves. Other players, the console, and command blocks still cannot bypass the protection.
 
 The mod focuses on one job: make `/kill` respect a persistent, per-player safety setting without changing normal survival gameplay.
-
-<br>
 
 ---
 
@@ -59,8 +43,6 @@ The mod focuses on one job: make `/kill` respect a persistent, per-player safety
 - Falling, lava, mobs, PvP, and other normal damage sources continue to work normally.
 - Clients do not normally need to install the mod.
 - One jar is provided for each supported Minecraft major-version line.
-
-<br>
 
 ---
 
@@ -105,29 +87,25 @@ Result:
 - Other players and the console still cannot kill Steve with `/kill`.
 - If `selfkillable` is disabled, Steve cannot self-kill through `/kill` either.
 
-<br>
-
 ---
 
-## Compatibility & Dependencies
+## Compatibility
 
-| Minecraft | Loader | Status | Jar |
-|---|---|---|---|
-| 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x, 26.x | Fabric | ✅ Supported | One jar per major-version line |
-| 1.21.x, 26.x | NeoForge | ✅ Supported | One jar per major-version line |
-| 1.7.10, 1.12.2, 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x | Forge | ✅ Supported | One jar per major-version line |
+Choose the single jar matching both your loader and Minecraft major-version line.
 
-Choose the single jar matching both your **loader** and **Minecraft major-version line**.
+| Loader | Minecraft lines | Status |
+|---|---|---|
+| Fabric | 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x, 26.x | Supported |
+| NeoForge | 1.21.x, 26.x | Supported |
+| Forge | 1.7.10, 1.12.2, 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x | Supported |
 
-Examples:
+Example jar names:
 
 - `notkillable-fabric-1.20.x-1.1.0.jar`
 - `notkillable-forge-1.21.x-1.1.0.jar`
 - `notkillable-neoforge-26.x-1.1.0.jar`
 
 Do not install multiple NotKillable variants on the same server.
-
-<br>
 
 ---
 
@@ -141,8 +119,6 @@ Do not install multiple NotKillable variants on the same server.
 
 NotKillable is normally server-side only. It can also be installed in a single-player world that uses the integrated server.
 
-<br>
-
 ---
 
 ## Important Behavior
@@ -154,8 +130,6 @@ NotKillable is normally server-side only. It can also be installed in a single-p
 - The console and other operators cannot bypass protection with `/kill`.
 - Protection state survives server restarts.
 
-<br>
-
 ---
 
 ## Known Limitations
@@ -164,8 +138,6 @@ NotKillable is normally server-side only. It can also be installed in a single-p
 - Each Minecraft major-version line is built against a representative loader and Minecraft version, with metadata declaring the full supported line.
 - Not every individual patch release within a version line has been tested with a real server startup.
 - Mixing jars from multiple loaders or Minecraft version lines is not supported.
-
-<br>
 
 ---
 
@@ -195,8 +167,6 @@ No. Only the protected player can bypass protection through the self-kill settin
 
 Download the jar matching your loader and Minecraft major-version line. See the compatibility table above.
 
-<br>
-
 ---
 
 ## Support
@@ -209,15 +179,15 @@ When reporting an issue, include:
 - Server startup log and relevant errors
 - Steps to reproduce the problem
 
-- GitHub: [voidcatcn/notkillable](https://github.com/voidcatcn/notkillable)
-- Issues: [Report an issue](https://github.com/voidcatcn/notkillable/issues)
-- Releases: [Download page](https://github.com/voidcatcn/notkillable/releases)
+Links:
 
-<br>
+- [GitHub repository](https://github.com/voidcatcn/notkillable)
+- [Issue tracker](https://github.com/voidcatcn/notkillable/issues)
+- [Release downloads](https://github.com/voidcatcn/notkillable/releases)
 
 ---
 
-## Credits & License
+## Credits and License
 
 - Author: **voidcatcn**
 - Java root package: `top.meali.notkillable`
