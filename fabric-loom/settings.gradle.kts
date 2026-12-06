@@ -13,5 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
+rootDir.resolve("26.3").mkdirs()
+
 rootProject.name = "notkillable-fabric-modern"
 include(":26.3")

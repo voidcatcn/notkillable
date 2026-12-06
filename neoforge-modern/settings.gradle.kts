@@ -13,6 +13,10 @@ dependencyResolutionManagement {
     }
 }
 
+listOf("1.21.11", "26.3").forEach {
+    rootDir.resolve(it).mkdirs()
+}
+
 rootProject.name = "notkillable-neoforge"
 include(":1.21.11")
 include(":26.3")

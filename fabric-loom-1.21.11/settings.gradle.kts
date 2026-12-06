@@ -6,5 +6,7 @@ pluginManagement {
     }
 }
 
+rootDir.resolve("1.21.11").mkdirs()
+
 rootProject.name = "notkillable-fabric-1.21.11"
 include(":1.21.11")
