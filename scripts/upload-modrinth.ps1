@@ -142,9 +142,10 @@ if (-not $ProjectId) {
     throw "Could not resolve Modrinth project: $Project"
 }
 
-$ExistingVersions = @(Invoke-RestMethod -Uri "$ApiBase/project/$ProjectId/version" -Headers $Headers -Method Get)
+$ExistingResponse = Invoke-WebRequest -UseBasicParsing -Uri "$ApiBase/project/$ProjectId/version" -Headers $Headers -Method Get
+$ExistingVersions = $ExistingResponse.Content | ConvertFrom-Json
 $ExistingNumbers = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
-foreach ($Existing in $ExistingVersions) {
+foreach ($Existing in @($ExistingVersions)) {
     [void]$ExistingNumbers.Add([string]$Existing.version_number)
 }
 
