@@ -1,6 +1,6 @@
 # NotKillable
 
-> Keep selected players safe from the vanilla `/kill` command.
+> Protect selected players from vanilla `/kill` with persistent, OP-managed settings and optional self-kill permissions.
 
 **Server-side · OP-managed · Persistent state · One jar per Minecraft major-version line**
 
@@ -8,7 +8,7 @@
 
 ---
 
-## About
+## Overview
 
 **NotKillable** is a lightweight server-side Minecraft mod that prevents the vanilla `/kill` command from killing selected players.
 
