@@ -167,8 +167,24 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: notkillable-${{ needs.prepare.outputs.version }}-*
-          path: dist
+          path: downloaded
           merge-multiple: true
+
+      - name: Flatten matrix jars
+        shell: pwsh
+        run: |
+          $downloaded = Join-Path $PWD 'downloaded'
+          $dist = Join-Path $PWD 'dist'
+          New-Item -ItemType Directory -Path $dist | Out-Null
+          $jars = @(Get-ChildItem -LiteralPath $downloaded -Recurse -File -Filter '*.jar')
+          if ($jars.Count -ne 21) {
+            throw "矩阵应包含 21 个 jar，实际为 $($jars.Count) 个"
+          }
+          $names = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+          foreach ($jar in $jars) {
+            if (-not $names.Add($jar.Name)) { throw "jar 文件名重复: $($jar.Name)" }
+            Copy-Item -LiteralPath $jar.FullName -Destination (Join-Path $dist $jar.Name)
+          }
 
       - name: Validate artifact set
         shell: pwsh
