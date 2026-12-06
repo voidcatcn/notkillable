@@ -10,6 +10,7 @@ buildscript {
 
 def forgeVersionFor = { String mc ->
     if (mc == '1.14.4') return '1.14.4-28.2.30'
+    if (mc == '1.15.2') return '1.15.2-31.2.62'
     if (mc == '1.16.5') return '1.16.5-36.2.42'
     throw new GradleException("No Forge version mapped for Minecraft ${mc}")
 }
@@ -19,15 +20,29 @@ subprojects {
     apply plugin: 'net.minecraftforge.gradle'
 
     group = 'top.meali'
-    version = '1.0.0'
-    archivesBaseName = "notkillable-forge-${project.name}"
+    version = '1.1.0'
+
+    // ForgeGradle 4.1.16 writes generated mappings without creating their parent directories on a cold cache.
+    def mcpConfigVersionFor = { String mc ->
+        if (mc == '1.14.4') return '1.14.4-20190829.143755'
+        if (mc == '1.15.2') return '1.15.2-20200515.085601'
+        if (mc == '1.16.5') return '1.16.5-20210115.111550'
+        throw new GradleException("No MCP config timestamp mapped for Minecraft ${mc}")
+    }
+    def mcpConfigVersion = mcpConfigVersionFor(project.name)
+    new File(gradle.gradleUserHomeDir, "caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/${project.name}").mkdirs()
+    new File(gradle.gradleUserHomeDir, "caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/${mcpConfigVersion}").mkdirs()
+    new File(gradle.gradleUserHomeDir, "caches/forge_gradle/minecraft_user_repo/de/oceanlabs/mcp/mcp_config/${project.name}").mkdirs()
+    new File(gradle.gradleUserHomeDir, "caches/forge_gradle/minecraft_user_repo/de/oceanlabs/mcp/mcp_config/${mcpConfigVersion}").mkdirs()
+    def versionParts = project.name.tokenize('.')
+    archivesBaseName = "notkillable-forge-${versionParts[0]}.${versionParts[1]}.x"
 
     sourceCompatibility = '1.8'
     targetCompatibility = '1.8'
 
-    def legacyNames = project.name == '1.14.4' || project.name == '1.16.5'
+    def legacyNames = project.name in ['1.14.4', '1.15.2', '1.16.5']
 def sharedRoot = legacyNames ? '../shared/modern-1.14.4' : '../shared/modern'
-def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (project.name == '1.16.5' ? '../platforms/forge-1.16.5' : '../platforms/forge')
+def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (project.name == '1.15.2' ? '../platforms/forge-1.15.2' : (project.name == '1.16.5' ? '../platforms/forge-1.16.5' : '../platforms/forge'))
     sourceSets.main {
         java.srcDir rootProject.file('../shared/common/src/main/java')
         java.srcDir rootProject.file("${sharedRoot}/src/main/java")
@@ -51,13 +66,15 @@ def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (pro
 
     def loaderRangeFor = { String mc ->
         if (mc == '1.14.4') return '[28,)'
+        if (mc == '1.15.2') return '[31,)'
         if (mc == '1.16.5') return '[36,)'
         throw new GradleException("No Forge loader range mapped for Minecraft ${mc}")
     }
 
     def minecraftRangeFor = { String mc ->
-        if (mc == '1.14.4') return '[1.14.4,1.15)'
-        if (mc == '1.16.5') return '[1.16.5,1.17)'
+        if (mc == '1.14.4') return '[1.14,1.15)'
+        if (mc == '1.15.2') return '[1.15,1.16)'
+        if (mc == '1.16.5') return '[1.16,1.17)'
         throw new GradleException("No Minecraft range mapped for ${mc}")
     }
 
@@ -87,10 +104,3 @@ def platformRoot = project.name == '1.14.4' ? '../platforms/forge-1.14.4' : (pro
         }
     }
 }
-
-
-
-
-
-
-

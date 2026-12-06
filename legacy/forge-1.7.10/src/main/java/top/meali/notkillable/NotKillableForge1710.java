@@ -10,7 +10,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 /** Forge 1.7.10 adapter. */
-@Mod(modid = NotKillableForge1710.MOD_ID, name = "NotKillable", version = "1.0.0")
+@Mod(modid = NotKillableForge1710.MOD_ID, name = "NotKillable", version = "1.1.0")
 public final class NotKillableForge1710 {
     static final String MOD_ID = "notkillable";
     static final String TAG = "notkillable";
@@ -53,8 +53,3 @@ public final class NotKillableForge1710 {
         }
     }
 }
-
-
-
-
-

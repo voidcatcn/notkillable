@@ -14,7 +14,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "notkillable-neoforge"
-include(":1.21.1")
-include(":26.3")
-
 include(":1.21.11")
+include(":26.3")

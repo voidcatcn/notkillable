@@ -4,7 +4,6 @@ plugins {
 }
 
 def neoForgeVersionFor = { String mc ->
-    if (mc == '1.21.1') return '21.1.268'
     if (mc == '1.21.11') return '21.11.48'
     if (mc == '26.3') return '26.3.0.119'
     throw new GradleException("No NeoForge version mapped for Minecraft ${mc}")
@@ -18,7 +17,7 @@ subprojects {
 
     group = rootProject.group
     version = rootProject.version
-    base.archivesName = "notkillable-neoforge-${project.name}"
+    base.archivesName = project.name == '26.3' ? 'notkillable-neoforge-26.x' : 'notkillable-neoforge-1.21.x'
 
     java {
         toolchain.languageVersion = JavaLanguageVersion.of(javaFor(project.name))
@@ -45,19 +44,17 @@ subprojects {
 
     def modVersion = project.version.toString()
     def loaderRangeFor = { String mc ->
-        if (mc == '1.21.1' || mc == '1.21.11' || mc == '26.3') return '[4,)'
+        if (mc == '1.21.11' || mc == '26.3') return '[4,)'
         throw new GradleException("No NeoForge loader range mapped for Minecraft ${mc}")
     }
     def neoRangeFor = { String mc ->
-        if (mc == '1.21.1') return '[21.1.0,21.2)'
-        if (mc == '1.21.11') return '[21.11.0,21.12)'
+        if (mc == '1.21.11') return '[21.1,)'
         if (mc == '26.3') return '[26.3.0,26.4)'
         throw new GradleException("No NeoForge range mapped for Minecraft ${mc}")
     }
     def minecraftRangeFor = { String mc ->
-        if (mc == '1.21.1') return '[1.21.1,1.21.2)'
-        if (mc == '1.21.11') return '[1.21.11,1.22)'
-        if (mc == '26.3') return '[26.3,26.4)'
+        if (mc == '1.21.11') return '[1.21,1.22)'
+        if (mc == '26.3') return '[26,27)'
         throw new GradleException("No Minecraft range mapped for ${mc}")
     }
     tasks.named('processResources', ProcessResources) {
@@ -75,8 +72,3 @@ subprojects {
         }
     }
 }
-
-
-
-
-

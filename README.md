@@ -1,10 +1,11 @@
 # NotKillable
 
+一个服务端 Minecraft 模组：让指定玩家不再被原版 `/kill` 命令杀死。
+
 - Maven group：`top.meali`
 - Java 根包：`top.meali.notkillable`
-- 模组图标：使用 Minecraft 原版命令方块、barrier 纹理和原版 ascii 字体生成
-
-一个服务端 Minecraft 模组：让指定玩家不再被原版 `/kill` 命令杀死。
+- 当前发布版本：`1.1.0`
+- 图标：使用 Minecraft 原版命令方块、barrier 纹理和 ascii 字体生成
 
 ## 功能
 
@@ -21,79 +22,85 @@
 
 ## 兼容矩阵
 
-由于 Minecraft 的映射、命令 API 与加载器 API 在不同大版本之间不兼容，本项目按版本分别产出 jar，不提供“一个 jar 通吃所有版本”的假兼容。
+每个 Minecraft 大版本线只发布一个 jar，metadata 使用整条版本线的兼容范围。
 
-| 加载器 | Minecraft 版本 | 构建目录 |
+| 加载器 | Minecraft | jar 名称前缀 |
 |---|---|---|
-| Fabric | 1.14.4, 1.16.5, 1.18.2, 1.20.1, 1.21.1 | `fabric/` |
-| Fabric | 1.21.11 | `fabric-loom-1.21.11/` |
-| Fabric | 26.3 | `fabric-loom/` |
-| NeoForge | 1.21.1, 1.21.11, 26.3 | `neoforge-modern/` |
-| Forge | 1.7.10 | `legacy/forge-1.7.10/` |
-| Forge | 1.12.2 | `legacy/forge-1.12.2/` |
-| Forge | 1.14.4, 1.16.5 | `forge-legacy-modern/` |
-| Forge | 1.18.2, 1.20.1, 1.21.1 | `forge-modern/` |
+| Fabric | 1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.x、26.x | `notkillable-fabric-<系列>-1.1.0.jar` |
+| NeoForge | 1.21.x、26.x | `notkillable-neoforge-<系列>-1.1.0.jar` |
+| Forge | 1.7.10、1.12.2、1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.x | `notkillable-forge-<系列>-1.1.0.jar` |
 
-> 请求中的版本区间需要按版本分别构建；Minecraft 1.14.4 到 1.21.1 之间存在多次二进制/API 断裂，尤其 1.14/1.16 的官方映射名与 1.17+ 不同。
+合计 21 个发布产物。`scripts/artifacts.json` 是产物路径、版本范围和入口类的唯一清单。
+
+> 新版本使用各版本线内的代表性 Minecraft / 加载器版本构建，并在 metadata 中声明整条版本线范围。CI 会检查 jar 元数据和字节码入口；尚未对版本线内每个补丁版本逐一进行实机启动测试。
+
+## 下载
+
+前往 [GitHub Releases](https://github.com/voidcatcn/notkillable/releases) 下载对应的加载器和 Minecraft 大版本线 jar。每个 Release 同时提供 `SHA256SUMS.txt`。
+
+不要再按补丁版本寻找多个 jar；同一大版本线共用一个产物。
 
 ## 构建
 
-推荐使用仓库根目录的脚本，它会按构建目录选择 JDK，并把产物路径打印出来：
+构建全部 21 个产物：
 
 ```powershell
 .\build-all.ps1
 ```
 
-构建后可统一校验全部 jar 的元数据、Mixin refmap 与占位符：
+CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建某一组，例如：
 
 ```powershell
-.\scripts\validate-artifacts.ps1
+.\build-all.ps1 -Group fabric-26 -Java25Home 'C:\Java\jdk25'
 ```
 
-也可以单独构建某一项。示例：
+脚本会按构建目录切换 JDK。需要：
+
+- JDK 8：Forge 1.7.10、1.12.2、1.14.x-1.16.x
+- JDK 16：Fabric 1.17.x 的映射工具链；也可由 Gradle 自动下载，但建议预装
+- JDK 21：Fabric 1.14.x-1.21.x、Forge 1.17.x-1.21.x、NeoForge 1.21.x
+- JDK 25：Fabric / NeoForge 26.x
+
+可显式传入 JDK 路径：
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot'
-$env:GRADLE_USER_HOME = Join-Path $env:TEMP 'notkillable-gradle-home'
-.\gradlew.bat buildAll --no-daemon --no-configuration-cache --max-workers=2
+.\build-all.ps1 `
+  -Java8Home 'C:\Java\jdk8' `
+  -Java16Home 'C:\Java\jdk16' `
+  -Java21Home 'C:\Java\jdk21' `
+  -Java25Home 'C:\Java\jdk25'
 ```
 
-各子构建的产物位于对应目录的 `build/libs/` 下，例如：
-
-- `fabric/1.21.1/build/libs/notkillable-fabric-1.21.1-1.0.0.jar`
-- `neoforge-modern/26.3/build/libs/notkillable-neoforge-26.3-1.0.0.jar`
-- `forge-modern/1.21.1/build/libs/notkillable-forge-1.21.1-1.0.0.jar`
-- `legacy/forge-1.7.10/build/libs/notkillable-forge-1.7.10-1.0.0.jar`
-
-### JDK 要求
-
-- Forge 1.7.10 / 1.12.2 / 1.14.4 / 1.16.5：JDK 8。
-- Fabric 1.14.4–1.21.11、Forge 1.18.2–1.21.1、NeoForge 1.21.1/1.21.11：JDK 21。
-- Fabric / NeoForge 26.3：JDK 25。
-- `build-all.ps1` 会自动从常见安装目录查找对应 JDK，也支持 `JAVA8_HOME`、`JAVA21_HOME`、`JAVA25_HOME` 环境变量。
-
-如果本机 Gradle 全局 `init.d` 有错误的本地 Maven 仓库 URL，使用隔离的 `GRADLE_USER_HOME`：
+若本机 Gradle 全局 `init.d` 有错误的本地 Maven 仓库 URL，可使用独立的 Gradle 缓存目录：
 
 ```powershell
-$env:GRADLE_USER_HOME = Join-Path $env:TEMP 'notkillable-gradle-home'
+.\build-all.ps1 -GradleUserHome (Join-Path $env:TEMP 'notkillable-gradle-home')
 ```
+
+构建完成后：
+
+- `scripts/validate-artifacts.ps1` 校验全部 21 个 jar、版本范围、图标、入口类、Java 字节码版本和 Mixin refmap。
+- `scripts/collect-artifacts.ps1` 把普通 jar 收集到 `dist/` 并生成 `SHA256SUMS.txt`。
+
+## GitHub Actions
+
+工作流位于 `.github/workflows/release.yml`，全部构建与发布均在 GitHub Actions 中完成。
+
+- push 到 `main`、pull request、手动运行：在 9 个独立 Windows runner 上并行构建各版本组。
+- 汇总 job：下载全部矩阵产物，强制校验恰好 21 个 jar，生成 `SHA256SUMS.txt`，再上传 `dist/` artifact。
+- push `v*` tag：构建、汇总和校验成功后创建或更新对应 GitHub Release。
+- 手动运行并开启 `publish`：使用 `gradle.properties` 中的版本创建或更新 `v<version>` Release。
+- tag 名必须与项目版本一致，例如项目版本为 `1.1.0` 时必须推送 `v1.1.0`。
+- Release 上传 21 个 jar 和 `SHA256SUMS.txt`，不会上传 sources/dev jar。
 
 ## 实现方式
 
 - 1.13+：Brigadier 命令标签作为持久保护状态。
-- 1.14.4/1.16.5：使用对应版本的官方映射源文件和 Forge 事件适配。
 - Fabric：命令注册与 `/kill` 拦截使用 Mixin。
 - Forge/NeoForge 1.17+：注册命令并监听 `LivingDeathEvent`，只识别 `genericKill` / `outOfWorld` 伤害来源。
-- 1.7.10/1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 与 `LivingDeathEvent`。
+- Forge 1.14.x-1.16.x：使用对应时代的命令 API 与 Forge 事件适配。
+- 1.7.10 / 1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 与 `LivingDeathEvent`。
 - 所有版本都会重新注册 `/kill` 执行逻辑；仅当执行者与 protected 目标相同且 `selfkillable=true` 时传递线程级豁免标记。
-
-## 测试状态
-
-以下 17 个产物均已成功构建并通过 `scripts/validate-artifacts.ps1`：
-
-- Fabric 1.14.4、1.16.5、1.18.2、1.20.1、1.21.1、1.21.11、26.3
-- NeoForge 1.21.1、1.21.11、26.3
-- Forge 1.7.10、1.12.2、1.14.4、1.16.5、1.18.2、1.20.1、1.21.1
 
 ## 图标生成
 
@@ -105,3 +112,4 @@ python .\scripts\generate-icon.py --client-jar <Minecraft客户端jar> --output 
 
 ## 许可证
 
+MPL-2.0

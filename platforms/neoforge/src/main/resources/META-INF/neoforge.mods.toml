@@ -7,19 +7,20 @@ issueTrackerURL = "https://github.com/voidcatcn/notkillable/issues"
 modId = "notkillable"
 version = "${version}"
 displayName = "NotKillable"
+logoFile = "notkillable.png"
 authors = "voidcatcn"
 description = '''Prevents the vanilla /kill command from killing selected players.'''
 
 [[dependencies.notkillable]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1.0,)"
+versionRange = "${neoforge_range}"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.notkillable]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,26.4)"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "BOTH"

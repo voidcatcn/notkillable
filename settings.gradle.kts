@@ -20,7 +20,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "notkillable"
 include(":fabric:1.14.4")
+include(":fabric:1.15.2")
 include(":fabric:1.16.5")
+include(":fabric:1.17.1")
 include(":fabric:1.18.2")
+include(":fabric:1.19.4")
 include(":fabric:1.20.1")
-include(":fabric:1.21.1")

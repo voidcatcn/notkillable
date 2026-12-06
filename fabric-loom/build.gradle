@@ -9,7 +9,7 @@ subprojects {
 
     group = rootProject.group
     version = rootProject.version
-    base.archivesName = "notkillable-fabric-${project.name}"
+    base.archivesName = "notkillable-fabric-26.x"
 
     java {
         toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -30,16 +30,16 @@ subprojects {
     }
 
     def modVersion = project.version.toString()
-    def minecraftVersion = project.name
+    def minecraftRange = '[26,27)'
     tasks.named('processResources', ProcessResources) {
         inputs.property('modVersion', modVersion)
-        inputs.property('minecraftVersion', minecraftVersion)
+        inputs.property('minecraftVersion', project.name)
         filesMatching('fabric.mod.json') {
             expand(
                     version: modVersion,
-                    minecraft_version: minecraftVersion
+                    fabric_loader_range: '>=0.19.5',
+                    minecraft_range: minecraftRange
             )
         }
     }
 }
-

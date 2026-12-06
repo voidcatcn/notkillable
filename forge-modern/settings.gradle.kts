@@ -11,6 +11,8 @@ plugins {
 }
 
 rootProject.name = "notkillable-forge-modern"
+include(":1.17.1")
 include(":1.18.2")
+include(":1.19.4")
 include(":1.20.1")
 include(":1.21.1")

@@ -13,10 +13,7 @@
   },
   "mixins": ["notkillable.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "${minecraft_version}"
+    "fabricloader": "${fabric_loader_range}",
+    "minecraft": "${minecraft_range}"
   }
 }
-
-
-

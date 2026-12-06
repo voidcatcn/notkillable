@@ -3,6 +3,35 @@ plugins {
     id 'xyz.wagyourtail.unimined' version '2.1.1' apply false
 }
 
+def seriesFor = { String mc ->
+    switch (mc) {
+        case '1.14.4': return '1.14.x'
+        case '1.15.2': return '1.15.x'
+        case '1.16.5': return '1.16.x'
+        case '1.17.1': return '1.17.x'
+        case '1.18.2': return '1.18.x'
+        case '1.19.4': return '1.19.x'
+        case '1.20.1': return '1.20.x'
+        case '1.21.11': return '1.21.x'
+        case '26.3': return '26.x'
+        default: return mc
+    }
+}
+
+def minecraftRangeFor = { String mc ->
+    switch (mc) {
+        case '1.14.4': return '[1.14,1.15)'
+        case '1.15.2': return '[1.15,1.16)'
+        case '1.16.5': return '[1.16,1.17)'
+        case '1.17.1': return '[1.17,1.18)'
+        case '1.18.2': return '[1.18,1.19)'
+        case '1.19.4': return '[1.19,1.20)'
+        case '1.20.1': return '[1.20,1.21)'
+        case '1.21.11': return '[1.21,1.22)'
+        case '26.3': return '[26,27)'
+        default: return '[0,)'
+    }
+}
 def fabricLoaderFor = { String mc ->
     mc == '26.3' ? '0.19.5' : '0.16.14'
 }
@@ -38,7 +67,7 @@ subprojects {
 
     group = rootProject.group
     version = rootProject.version
-    base.archivesName = "notkillable-${project.parent.name}-${project.name}"
+    base.archivesName = "notkillable-${project.parent.name}-${seriesFor(project.name)}"
 
     java {
         withSourcesJar()
@@ -110,12 +139,13 @@ subprojects {
     }
 
     def modVersion = project.version.toString()
-    def minecraftVersion = project.name
+    def minecraftRange = minecraftRangeFor(project.name)
     tasks.named('processResources', ProcessResources) {
         filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
             expand(
                     version: modVersion,
-                    minecraft_version: minecraftVersion
+                    fabric_loader_range: '>=0.16.0',
+                    minecraft_range: minecraftRange
             )
         }
     }
@@ -126,17 +156,3 @@ tasks.register('buildAll') {
     description = 'Builds every configured loader/version artifact.'
     dependsOn subprojects.collect { it.tasks.named('build') }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

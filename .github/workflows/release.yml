@@ -1,0 +1,241 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create or update the GitHub Release for the version in gradle.properties
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  prepare:
+    name: Prepare version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate version
+        id: version
+        shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $properties = Get-Content -LiteralPath ./gradle.properties -Raw
+          $match = [regex]::Match($properties, '(?m)^version=([^\r\n]+)')
+          if (-not $match.Success) { throw 'gradle.properties 中缺少 version' }
+          $version = $match.Groups[1].Value.Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "版本格式不合法: $version"
+          }
+          if ($env:REF_TYPE -eq 'tag' -and $env:REF_NAME -ne "v$version") {
+            throw "tag $($env:REF_NAME) 与项目版本 $version 不一致，应使用 v$version"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "NotKillable $version"
+
+  build:
+    name: Build ${{ matrix.group }}
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: fabric-core
+            lib_path: fabric/*/build/libs
+            jdk16: true
+            jdk21: true
+          - group: fabric-1.21
+            lib_path: fabric-loom-1.21.11/1.21.11/build/libs
+            jdk21: true
+          - group: fabric-26
+            lib_path: fabric-loom/26.3/build/libs
+            jdk25: true
+          - group: forge-legacy-modern
+            lib_path: forge-legacy-modern/*/build/libs
+            jdk8: true
+          - group: forge-modern
+            lib_path: forge-modern/*/build/libs
+            jdk21: true
+          - group: forge-legacy-1.7.10
+            lib_path: legacy/forge-1.7.10/build/libs
+            jdk8: true
+          - group: forge-legacy-1.12.2
+            lib_path: legacy/forge-1.12.2/build/libs
+            jdk8: true
+          - group: neoforge-1.21
+            lib_path: neoforge-modern/1.21.11/build/libs
+            jdk21: true
+          - group: neoforge-26
+            lib_path: neoforge-modern/26.3/build/libs
+            jdk25: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        if: matrix.jdk8
+        id: jdk8
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up JDK 16
+        if: matrix.jdk16
+        id: jdk16
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '16'
+
+      - name: Set up JDK 21
+        if: matrix.jdk21
+        id: jdk21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up JDK 25
+        if: matrix.jdk25
+        id: jdk25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Cache Gradle caches
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gradle-home
+          key: gradle-${{ runner.os }}-${{ matrix.group }}-${{ hashFiles('**/gradle-wrapper.properties', '**/*.gradle', '**/*.gradle.kts', '**/gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ matrix.group }}-
+
+      - name: Build group
+        shell: pwsh
+        run: |
+          .\build-all.ps1 `
+            -Group '${{ matrix.group }}' `
+            -GradleUserHome (Join-Path $env:RUNNER_TEMP 'gradle-home') `
+            -Java8Home '${{ steps.jdk8.outputs.path }}' `
+            -Java16Home '${{ steps.jdk16.outputs.path }}' `
+            -Java21Home '${{ steps.jdk21.outputs.path }}' `
+            -Java25Home '${{ steps.jdk25.outputs.path }}'
+
+      - name: Upload group jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: notkillable-${{ needs.prepare.outputs.version }}-${{ matrix.group }}
+          path: ${{ matrix.lib_path }}/notkillable-*-${{ needs.prepare.outputs.version }}.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Validate all 21 artifacts
+    needs: [prepare, build]
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download all matrix jars
+        uses: actions/download-artifact@v4
+        with:
+          pattern: notkillable-${{ needs.prepare.outputs.version }}-*
+          path: dist
+          merge-multiple: true
+
+      - name: Validate artifact set
+        shell: pwsh
+        run: |
+          .\scripts\validate-artifacts.ps1 -ArtifactDirectory (Join-Path $PWD 'dist')
+          .\scripts\collect-artifacts.ps1 `
+            -InputDirectory (Join-Path $PWD 'dist') `
+            -OutputDirectory (Join-Path $PWD 'dist')
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: notkillable-${{ needs.prepare.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    needs: [prepare, assemble]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: notkillable-release
+      cancel-in-progress: false
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v4
+        with:
+          name: notkillable-${{ needs.prepare.outputs.version }}
+          path: dist
+
+      - name: Verify release file count
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar_count="$(find dist -maxdepth 1 -type f -name '*.jar' | wc -l)"
+          test "$jar_count" -eq 21
+          test -f dist/SHA256SUMS.txt
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          echo "Verified 21 jars and SHA256SUMS.txt"
+
+      - name: Create or update release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', needs.prepare.outputs.version) }}
+          target_commitish: ${{ github.sha }}
+          name: NotKillable v${{ needs.prepare.outputs.version }}
+          body: |
+            ## NotKillable ${{ needs.prepare.outputs.version }}
+
+            每个 Minecraft 大版本线一个 jar，共 21 个发布产物。
+
+            - Fabric 1.14.x-1.21.x、26.x
+            - NeoForge 1.21.x、26.x
+            - Forge 1.7.10、1.12.2、1.14.x-1.21.x
+            - 可执行 `/notkillable <player> [true|false]`
+            - 可执行 `/selfkillable <player> [true|false]`
+            - 两条命令均仅 OP 可用
+
+            下载对应加载器和 Minecraft 大版本线的 jar。使用 `SHA256SUMS.txt` 校验文件完整性。
+          files: |
+            dist/*.jar
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          generate_release_notes: true
+          make_latest: true
