@@ -94,7 +94,7 @@ $RepositoryUrl/releases/tag/v$Version
 "@
 
     $Payload = [ordered]@{
-        name = "NotKillable $Version - $LoaderName $Series"
+        name = $Version
         version_number = $VersionNumber
         changelog = $Changelog
         dependencies = @()
@@ -163,7 +163,7 @@ foreach ($Plan in $Plans) {
     }
     $Payload['project_id'] = $ProjectId
 
-    $Form = @{
+    $Form = [ordered]@{
         data = ($Payload | ConvertTo-Json -Compress -Depth 20)
         file = Get-Item -LiteralPath $Plan.FilePath
     }
