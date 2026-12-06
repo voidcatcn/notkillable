@@ -255,3 +255,32 @@ jobs:
           overwrite_files: true
           generate_release_notes: true
           make_latest: true
+
+  modrinth:
+    name: Publish to Modrinth
+    if: |
+      vars.MODRINTH_PROJECT_ID != '' &&
+      (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    needs: [prepare, release]
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Download release files
+        uses: actions/download-artifact@v4
+        with:
+          name: notkillable-${{ needs.prepare.outputs.version }}
+          path: dist
+
+      - name: Upload version files to Modrinth
+        shell: pwsh
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          .\scripts\upload-modrinth.ps1 `
+            -Project '${{ vars.MODRINTH_PROJECT_ID }}' `
+            -Version '${{ needs.prepare.outputs.version }}' `
+            -ArtifactDirectory (Join-Path $PWD 'dist')

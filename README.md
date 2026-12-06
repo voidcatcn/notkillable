@@ -93,6 +93,36 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 - tag 名必须与项目版本一致，例如项目版本为 `1.1.0` 时必须推送 `v1.1.0`。
 - Release 上传 21 个 jar 和 `SHA256SUMS.txt`，不会上传 sources/dev jar。
 
+## Modrinth 自动上传
+
+GitHub Actions 可在 GitHub Release 发布后自动向 Modrinth 上传 21 个版本条目。
+
+首次配置：
+
+1. 在 Modrinth 创建项目并确定项目 ID 或 slug。
+2. 创建具有 `PROJECT_READ`、`VERSION_READ`、`VERSION_CREATE` 权限的 Modrinth PAT。
+3. 在 GitHub 仓库添加 Actions Secret：`MODRINTH_TOKEN`。
+4. 在 GitHub 仓库添加 Actions Variable：`MODRINTH_PROJECT_ID`，值为项目 ID 或 slug。
+
+配置命令：
+
+```powershell
+$env:MODRINTH_TOKEN | gh secret set MODRINTH_TOKEN --repo voidcatcn/notkillable
+gh variable set MODRINTH_PROJECT_ID --repo voidcatcn/notkillable --body <项目ID或slug>
+```
+
+本地预演，不会上传：
+
+```powershell
+.\scripts\upload-modrinth.ps1 `
+  -Project <项目ID或slug> `
+  -Version 1.1.0 `
+  -ArtifactDirectory .\dist `
+  -DryRun
+```
+
+发布 tag 或手动运行工作流并开启 `publish` 时，会自动创建缺失的 Modrinth version。已存在的 `version_number` 会跳过，因此失败后可以安全重跑。
+
 ## 实现方式
 
 - 1.13+：Brigadier 命令标签作为持久保护状态。
