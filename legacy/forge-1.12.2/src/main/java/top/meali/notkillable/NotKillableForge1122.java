@@ -5,7 +5,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
 /** Forge 1.12.2 adapter. */
-@Mod(modid = NotKillableForge1122.MOD_ID, name = "NotKillable", version = "1.1.0", acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = NotKillableForge1122.MOD_ID, name = "NotKillable", version = "1.1.1", acceptedMinecraftVersions = "[1.12.2]")
 public final class NotKillableForge1122 {
     static final String MOD_ID = "notkillable";
     static final String TAG = "notkillable";

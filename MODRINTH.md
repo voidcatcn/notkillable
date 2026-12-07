@@ -101,9 +101,9 @@ Choose the jar matching both your loader and exact Minecraft API line. 1.21.1 an
 
 Example jar names:
 
-- `notkillable-fabric-1.20.x-1.1.0.jar`
-- `notkillable-forge-1.21.1-1.1.0.jar`
-- `notkillable-neoforge-26.x-1.1.0.jar`
+- `notkillable-fabric-1.20.x-1.1.1.jar`
+- `notkillable-forge-1.21.1-1.1.1.jar`
+- `notkillable-neoforge-26.x-1.1.1.jar`
 
 Do not install multiple NotKillable variants on the same server.
 

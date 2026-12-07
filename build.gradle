@@ -143,6 +143,9 @@ subprojects {
     def modVersion = project.version.toString()
     def minecraftRange = minecraftRangeFor(project.name)
     tasks.named('processResources', ProcessResources) {
+        inputs.property('version', modVersion)
+        inputs.property('fabricLoaderRange', '>=0.16.0')
+        inputs.property('minecraftRange', minecraftRange)
         filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
             expand(
                     version: modVersion,
