@@ -1,3 +1,4 @@
+﻿#Requires -Version 7.0
 param(
     [string]$GradleUserHome = (Join-Path $env:TEMP 'notkillable-gradle-home'),
     [string]$Java8Home = $env:JAVA8_HOME,
@@ -152,7 +153,8 @@ $Builds = @(
             ':fabric:1.17.1:build',
             ':fabric:1.18.2:build',
             ':fabric:1.19.4:build',
-            ':fabric:1.20.1:build'
+            ':fabric:1.20.1:build',
+            ':fabric:1.21.1:build'
         )
     },
     @{ Group = 'fabric-1.21'; Directory = (Join-Path $Root 'fabric-loom-1.21.11'); JavaMajor = 21; Tasks = @(':1.21.11:build') },
@@ -161,7 +163,7 @@ $Builds = @(
     @{ Group = 'forge-modern'; Directory = (Join-Path $Root 'forge-modern'); JavaMajor = 21; Tasks = @(':1.17.1:build', ':1.18.2:build', ':1.19.4:build', ':1.20.1:build', ':1.21.1:build') },
     @{ Group = 'forge-legacy-1.7.10'; Directory = (Join-Path $Root 'legacy/forge-1.7.10'); JavaMajor = 8; Tasks = @('build') },
     @{ Group = 'forge-legacy-1.12.2'; Directory = (Join-Path $Root 'legacy/forge-1.12.2'); JavaMajor = 8; Tasks = @('build') },
-    @{ Group = 'neoforge-1.21'; Directory = (Join-Path $Root 'neoforge-modern'); JavaMajor = 21; Tasks = @(':1.21.11:build') },
+    @{ Group = 'neoforge-1.21'; Directory = (Join-Path $Root 'neoforge-modern'); JavaMajor = 21; Tasks = @(':1.21.1:build', ':1.21.11:build') },
     @{ Group = 'neoforge-26'; Directory = (Join-Path $Root 'neoforge-modern'); JavaMajor = 25; Tasks = @(':26.3:build') }
 )
 

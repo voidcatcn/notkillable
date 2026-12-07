@@ -1,3 +1,4 @@
+﻿#Requires -Version 7.0
 param(
     [string]$Root = (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)),
     [string]$OutputDirectory = '',
@@ -19,8 +20,8 @@ if (-not $OutputFull.StartsWith($RootPrefix, [System.StringComparison]::OrdinalI
 $Manifest = Get-Content -LiteralPath (Join-Path $RootFull 'scripts/artifacts.json') -Raw | ConvertFrom-Json
 $Version = [string]$Manifest.version
 $Artifacts = @($Manifest.artifacts)
-if ($Artifacts.Count -ne 21) {
-    throw "产物清单应包含 21 项，实际为 $($Artifacts.Count) 项。"
+if ($Artifacts.Count -ne 23) {
+    throw "产物清单应包含 23 项，实际为 $($Artifacts.Count) 项。"
 }
 
 if (-not (Test-Path -LiteralPath $OutputFull)) {

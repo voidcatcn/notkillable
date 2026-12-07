@@ -1,3 +1,4 @@
+﻿#Requires -Version 7.0
 param(
     [string]$Root = (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)),
     [string]$ArtifactDirectory = ''
@@ -11,8 +12,8 @@ $Manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
 $Version = [string]$Manifest.version
 $Artifacts = @($Manifest.artifacts)
 
-if ($Artifacts.Count -ne 21) {
-    throw "产物清单应包含 21 项，实际为 $($Artifacts.Count) 项。"
+if ($Artifacts.Count -ne 23) {
+    throw "产物清单应包含 23 项，实际为 $($Artifacts.Count) 项。"
 }
 
 $RootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
@@ -65,7 +66,7 @@ function Read-ZipText {
 function Get-ExpectedClassMajor {
     param([string]$Series)
     if ($Series -eq '26.x') { return 69 }
-    if ($Series -eq '1.21.x') { return 65 }
+    if ($Series -in @('1.21.1', '1.21.11')) { return 65 }
     if ($Series -in @('1.18.x', '1.19.x', '1.20.x')) { return 61 }
     if ($Series -eq '1.17.x') { return 60 }
     return 52
@@ -78,6 +79,16 @@ function Get-MinecraftTomlRange {
         '(?s)modId\s*=\s*"minecraft".*?versionRange\s*=\s*"([^"]+)"'
     )
     if (-not $Match.Success) { throw '元数据中未找到 minecraft 依赖范围' }
+    return $Match.Groups[1].Value
+}
+
+function Get-NeoForgeTomlRange {
+    param([string]$Text)
+    $Match = [regex]::Match(
+        $Text,
+        '(?s)modId\s*=\s*"neoforge".*?versionRange\s*=\s*"([^"]+)"'
+    )
+    if (-not $Match.Success) { throw '元数据中未找到 neoforge 依赖范围' }
     return $Match.Groups[1].Value
 }
 
@@ -175,6 +186,8 @@ foreach ($Artifact in $Artifacts) {
                 $Metadata = $DescriptorText | ConvertFrom-Json
                 if ([string]$Metadata.id -ne 'notkillable') { throw 'Fabric mod id 不是 notkillable' }
                 if ([string]$Metadata.version -ne $Version) { throw "Fabric 版本不是 $Version" }
+                if ([string]$Metadata.icon -ne 'notkillable.png') { throw 'Fabric 图标字段不是 notkillable.png' }
+                if (@($Metadata.mixins) -notcontains 'notkillable.mixins.json') { throw 'Fabric 未声明 notkillable.mixins.json' }
                 if ([string]$Metadata.depends.minecraft -ne [string]$Artifact.minecraftRange) {
                     throw "Fabric Minecraft 范围应为 $($Artifact.minecraftRange)，实际为 $($Metadata.depends.minecraft)"
                 }
@@ -197,10 +210,11 @@ foreach ($Artifact in $Artifacts) {
                 if (@($MixinMetadata.mixins) -notcontains 'EntityKillMixin') {
                     throw 'Mixin 配置缺少 EntityKillMixin'
                 }
-                if ([bool]$Artifact.requiresRefmap -and
-                        -not $Names.Contains('notkillable-refmap.json') -and
-                        -not $Names.Contains('notkillable.refmap.json')) {
-                    throw 'Fabric 产物缺少 Mixin refmap'
+                if ([bool]$Artifact.requiresRefmap) {
+                    $Refmap = [string]$MixinMetadata.refmap
+                    if ([string]::IsNullOrWhiteSpace($Refmap) -or -not $Names.Contains($Refmap)) {
+                        throw 'Fabric 产物缺少或未引用 Mixin refmap'
+                    }
                 }
             }
             'forge' {
@@ -208,12 +222,14 @@ foreach ($Artifact in $Artifacts) {
                     $Metadata = @($DescriptorText | ConvertFrom-Json)[0]
                     if ([string]$Metadata.modid -ne 'notkillable') { throw 'Forge modid 不是 notkillable' }
                     if ([string]$Metadata.version -ne $Version) { throw "Forge 版本不是 $Version" }
+                    if ([string]$Metadata.logoFile -ne 'notkillable.png') { throw 'Forge logoFile 不是 notkillable.png' }
                     if ([string]$Metadata.mcversion -ne [string]$Artifact.minecraftRange) {
                         throw "Forge Minecraft 版本应为 $($Artifact.minecraftRange)"
                     }
                 }
                 else {
                     if ($DescriptorText -notmatch 'modId\s*=\s*"notkillable"') { throw 'Forge modId 不是 notkillable' }
+                    if ($DescriptorText -notmatch 'logoFile\s*=\s*"notkillable\.png"') { throw 'Forge logoFile 不是 notkillable.png' }
                     $DeclaredVersion = [regex]::Match($DescriptorText, '(?m)^\s*version\s*=\s*"([^"]+)"')
                     if (-not $DeclaredVersion.Success -or $DeclaredVersion.Groups[1].Value -ne $Version) {
                         throw "Forge 版本不是 $Version"
@@ -229,6 +245,15 @@ foreach ($Artifact in $Artifacts) {
                 $DeclaredVersion = [regex]::Match($DescriptorText, '(?m)^\s*version\s*=\s*"([^"]+)"')
                 if (-not $DeclaredVersion.Success -or $DeclaredVersion.Groups[1].Value -ne $Version) {
                     throw "NeoForge 版本不是 $Version"
+                }
+                if ([string]$Artifact.series -eq '26.x') {
+                    if ($DescriptorText -notmatch 'iconFile\s*=\s*"notkillable\.png"') { throw 'NeoForge iconFile 不是 notkillable.png' }
+                } else {
+                    if ($DescriptorText -notmatch 'logoFile\s*=\s*"notkillable\.png"') { throw 'NeoForge logoFile 不是 notkillable.png' }
+                }
+                $NeoForgeRange = Get-NeoForgeTomlRange -Text $DescriptorText
+                if ($NeoForgeRange -ne [string]$Artifact.neoforgeRange) {
+                    throw "NeoForge 版本范围应为 $($Artifact.neoforgeRange)，实际为 $NeoForgeRange"
                 }
                 $MinecraftRange = Get-MinecraftTomlRange -Text $DescriptorText
                 if ($MinecraftRange -ne [string]$Artifact.minecraftRange) {

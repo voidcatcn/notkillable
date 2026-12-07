@@ -27,9 +27,10 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Resolve and validate version
         id: version
@@ -50,6 +51,13 @@ jobs:
           }
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "NotKillable $version"
+
+      - name: Ensure tag commit is on main
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor HEAD origin/main
 
   build:
     name: Build ${{ matrix.group }}
@@ -85,19 +93,21 @@ jobs:
             lib_path: legacy/forge-1.12.2/build/libs
             jdk8: true
           - group: neoforge-1.21
-            lib_path: neoforge-modern/1.21.11/build/libs
+            lib_path: neoforge-modern/1.21.*/build/libs
             jdk21: true
           - group: neoforge-26
             lib_path: neoforge-modern/26.3/build/libs
             jdk25: true
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 8
         if: matrix.jdk8
         id: jdk8
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '8'
@@ -105,7 +115,7 @@ jobs:
       - name: Set up JDK 16
         if: matrix.jdk16
         id: jdk16
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '16'
@@ -113,7 +123,7 @@ jobs:
       - name: Set up JDK 21
         if: matrix.jdk21
         id: jdk21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
@@ -121,13 +131,13 @@ jobs:
       - name: Set up JDK 25
         if: matrix.jdk25
         id: jdk25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '25'
 
       - name: Cache Gradle caches
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/gradle-home
           key: gradle-${{ runner.os }}-${{ matrix.group }}-${{ hashFiles('**/gradle-wrapper.properties', '**/*.gradle', '**/*.gradle.kts', '**/gradle.properties') }}
@@ -146,7 +156,7 @@ jobs:
             -Java25Home '${{ steps.jdk25.outputs.path }}'
 
       - name: Upload group jars
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: notkillable-${{ needs.prepare.outputs.version }}-${{ matrix.group }}
           path: ${{ matrix.lib_path }}/notkillable-*-${{ needs.prepare.outputs.version }}.jar
@@ -154,17 +164,19 @@ jobs:
           retention-days: 7
 
   assemble:
-    name: Validate all 21 artifacts
+    name: Validate all 23 artifacts
     needs: [prepare, build]
     runs-on: windows-latest
     permissions:
       contents: read
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Download all matrix jars
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: notkillable-${{ needs.prepare.outputs.version }}-*
           path: downloaded
@@ -177,8 +189,8 @@ jobs:
           $dist = Join-Path $PWD 'dist'
           New-Item -ItemType Directory -Path $dist | Out-Null
           $jars = @(Get-ChildItem -LiteralPath $downloaded -Recurse -File -Filter '*.jar')
-          if ($jars.Count -ne 21) {
-            throw "矩阵应包含 21 个 jar，实际为 $($jars.Count) 个"
+          if ($jars.Count -ne 23) {
+            throw "矩阵应包含 23 个 jar，实际为 $($jars.Count) 个"
           }
           $names = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
           foreach ($jar in $jars) {
@@ -195,7 +207,7 @@ jobs:
             -OutputDirectory (Join-Path $PWD 'dist')
 
       - name: Upload release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: notkillable-${{ needs.prepare.outputs.version }}
           path: dist/
@@ -204,7 +216,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     needs: [prepare, assemble]
     runs-on: ubuntu-latest
     permissions:
@@ -214,7 +226,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Download release files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: notkillable-${{ needs.prepare.outputs.version }}
           path: dist
@@ -224,13 +236,13 @@ jobs:
         run: |
           set -euo pipefail
           jar_count="$(find dist -maxdepth 1 -type f -name '*.jar' | wc -l)"
-          test "$jar_count" -eq 21
+          test "$jar_count" -eq 23
           test -f dist/SHA256SUMS.txt
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          echo "Verified 21 jars and SHA256SUMS.txt"
+          echo "Verified 23 jars and SHA256SUMS.txt"
 
       - name: Create or update release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', needs.prepare.outputs.version) }}
           target_commitish: ${{ github.sha }}
@@ -238,11 +250,11 @@ jobs:
           body: |
             ## NotKillable ${{ needs.prepare.outputs.version }}
 
-            每个 Minecraft 大版本线一个 jar，共 21 个发布产物。
+            每个受支持的 Minecraft API 线一个 jar，共 23 个发布产物。
 
-            - Fabric 1.14.x-1.21.x、26.x
-            - NeoForge 1.21.x、26.x
-            - Forge 1.7.10、1.12.2、1.14.x-1.21.x
+            - Fabric 1.14.x-1.21.x（1.21.1、1.21.11 分开）、26.x
+            - NeoForge 1.21.x（1.21.1、1.21.11 分开）、26.x
+            - Forge 1.7.10、1.12.2、1.14.x-1.21.1
             - 可执行 `/notkillable <player> [true|false]`
             - 可执行 `/selfkillable <player> [true|false]`
             - 两条命令均仅 OP 可用
@@ -260,17 +272,19 @@ jobs:
     name: Publish to Modrinth
     if: |
       vars.MODRINTH_PROJECT_ID != '' &&
-      (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish))
+      (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
     needs: [prepare, release]
     runs-on: windows-latest
     permissions:
       contents: read
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Download release files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: notkillable-${{ needs.prepare.outputs.version }}
           path: dist
@@ -279,8 +293,10 @@ jobs:
         shell: pwsh
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           .\scripts\upload-modrinth.ps1 `
-            -Project '${{ vars.MODRINTH_PROJECT_ID }}' `
-            -Version '${{ needs.prepare.outputs.version }}' `
+            -Project $env:MODRINTH_PROJECT_ID `
+            -Version $env:VERSION `
             -ArtifactDirectory (Join-Path $PWD 'dist')

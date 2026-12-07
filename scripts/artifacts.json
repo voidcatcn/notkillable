@@ -73,9 +73,19 @@
     },
     {
       "loader": "fabric",
-      "series": "1.21.x",
-      "minecraftRange": "[1.21,1.22)",
-      "path": "fabric-loom-1.21.11/1.21.11/build/libs/notkillable-fabric-1.21.x-1.1.0.jar",
+      "series": "1.21.1",
+      "minecraftRange": "[1.21.1,1.21.2)",
+      "path": "fabric/1.21.1/build/libs/notkillable-fabric-1.21.1-1.1.0.jar",
+      "descriptor": "fabric.mod.json",
+      "entryClass": "top/meali/notkillable/NotKillableFabric.class",
+      "requiresRefmap": true,
+      "fabricLoaderRange": ">=0.16.0"
+    },
+    {
+      "loader": "fabric",
+      "series": "1.21.11",
+      "minecraftRange": "[1.21.11,1.21.12)",
+      "path": "fabric-loom-1.21.11/1.21.11/build/libs/notkillable-fabric-1.21.11-1.1.0.jar",
       "descriptor": "fabric.mod.json",
       "entryClass": "top/meali/notkillable/NotKillableFabric.class",
       "requiresRefmap": true,
@@ -174,21 +184,32 @@
     },
     {
       "loader": "forge",
-      "series": "1.21.x",
-      "minecraftRange": "[1.21,1.22)",
-      "path": "forge-modern/1.21.1/build/libs/notkillable-forge-1.21.x-1.1.0.jar",
+      "series": "1.21.1",
+      "minecraftRange": "[1.21.1,1.21.2)",
+      "path": "forge-modern/1.21.1/build/libs/notkillable-forge-1.21.1-1.1.0.jar",
       "descriptor": "META-INF/mods.toml",
       "entryClass": "top/meali/notkillable/NotKillableForge.class",
       "requiresRefmap": false
     },
     {
       "loader": "neoforge",
-      "series": "1.21.x",
-      "minecraftRange": "[1.21,1.22)",
-      "path": "neoforge-modern/1.21.11/build/libs/notkillable-neoforge-1.21.x-1.1.0.jar",
+      "series": "1.21.1",
+      "minecraftRange": "[1.21.1,1.21.2)",
+      "path": "neoforge-modern/1.21.1/build/libs/notkillable-neoforge-1.21.1-1.1.0.jar",
       "descriptor": "META-INF/neoforge.mods.toml",
       "entryClass": "top/meali/notkillable/NotKillableNeoForge.class",
-      "requiresRefmap": false
+      "requiresRefmap": false,
+      "neoforgeRange": "[21.1,21.2)"
+    },
+    {
+      "loader": "neoforge",
+      "series": "1.21.11",
+      "minecraftRange": "[1.21.11,1.21.12)",
+      "path": "neoforge-modern/1.21.11/build/libs/notkillable-neoforge-1.21.11-1.1.0.jar",
+      "descriptor": "META-INF/neoforge.mods.toml",
+      "entryClass": "top/meali/notkillable/NotKillableNeoForge.class",
+      "requiresRefmap": false,
+      "neoforgeRange": "[21.11,22)"
     },
     {
       "loader": "neoforge",
@@ -197,7 +218,8 @@
       "path": "neoforge-modern/26.3/build/libs/notkillable-neoforge-26.x-1.1.0.jar",
       "descriptor": "META-INF/neoforge.mods.toml",
       "entryClass": "top/meali/notkillable/NotKillableNeoForge.class",
-      "requiresRefmap": false
+      "requiresRefmap": false,
+      "neoforgeRange": "[26.3.0,26.4)"
     }
   ]
 }

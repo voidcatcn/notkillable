@@ -91,18 +91,18 @@ Result:
 
 ## Compatibility
 
-Choose the single jar matching both your loader and Minecraft major-version line.
+Choose the jar matching both your loader and exact Minecraft API line. 1.21.1 and 1.21.11 use separate jars.
 
 | Loader | Minecraft lines | Status |
 |---|---|---|
-| Fabric | 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x, 26.x | Supported |
-| NeoForge | 1.21.x, 26.x | Supported |
-| Forge | 1.7.10, 1.12.2, 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.x | Supported |
+| Fabric | 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.1, 1.21.11, 26.x | Supported |
+| NeoForge | 1.21.1, 1.21.11, 26.x | Supported |
+| Forge | 1.7.10, 1.12.2, 1.14.x, 1.15.x, 1.16.x, 1.17.x, 1.18.x, 1.19.x, 1.20.x, 1.21.1 | Supported |
 
 Example jar names:
 
 - `notkillable-fabric-1.20.x-1.1.0.jar`
-- `notkillable-forge-1.21.x-1.1.0.jar`
+- `notkillable-forge-1.21.1-1.1.0.jar`
 - `notkillable-neoforge-26.x-1.1.0.jar`
 
 Do not install multiple NotKillable variants on the same server.

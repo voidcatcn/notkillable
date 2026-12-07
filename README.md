@@ -22,15 +22,15 @@
 
 ## 兼容矩阵
 
-每个 Minecraft 大版本线只发布一个 jar，metadata 使用整条版本线的兼容范围。
+每个受支持的 Minecraft API 线发布一个 jar；1.21.x 因 API 变化拆为 1.21.1 与 1.21.11。
 
 | 加载器 | Minecraft | jar 名称前缀 |
 |---|---|---|
-| Fabric | 1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.x、26.x | `notkillable-fabric-<系列>-1.1.0.jar` |
-| NeoForge | 1.21.x、26.x | `notkillable-neoforge-<系列>-1.1.0.jar` |
-| Forge | 1.7.10、1.12.2、1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.x | `notkillable-forge-<系列>-1.1.0.jar` |
+| Fabric | 1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1、1.21.11、26.x | `notkillable-fabric-<系列>-1.1.0.jar` |
+| NeoForge | 1.21.1、1.21.11、26.x | `notkillable-neoforge-<系列>-1.1.0.jar` |
+| Forge | 1.7.10、1.12.2、1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1 | `notkillable-forge-<系列>-1.1.0.jar` |
 
-合计 21 个发布产物。`scripts/artifacts.json` 是产物路径、版本范围和入口类的唯一清单。
+合计 23 个发布产物。`scripts/artifacts.json` 是产物路径、版本范围和入口类的校验与发布清单。
 
 > 新版本使用各版本线内的代表性 Minecraft / 加载器版本构建，并在 metadata 中声明整条版本线范围。CI 会检查 jar 元数据和字节码入口；尚未对版本线内每个补丁版本逐一进行实机启动测试。
 
@@ -38,11 +38,13 @@
 
 前往 [GitHub Releases](https://github.com/voidcatcn/notkillable/releases) 下载对应的加载器和 Minecraft 大版本线 jar。每个 Release 同时提供 `SHA256SUMS.txt`。
 
-不要再按补丁版本寻找多个 jar；同一大版本线共用一个产物。
+1.21.x 是例外：1.21.1 与 1.21.11 分别使用不同 jar。
 
 ## 构建
 
-构建全部 21 个产物：
+> 构建与发布脚本需要 PowerShell 7+（`pwsh`）。
+
+构建全部 23 个产物：
 
 ```powershell
 .\build-all.ps1
@@ -58,7 +60,7 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 
 - JDK 8：Forge 1.7.10、1.12.2、1.14.x-1.16.x
 - JDK 16：Fabric 1.17.x 的映射工具链；也可由 Gradle 自动下载，但建议预装
-- JDK 21：Fabric 1.14.x-1.21.x、Forge 1.17.x-1.21.x、NeoForge 1.21.x
+- JDK 21：Fabric 1.14.x-1.21.x、Forge 1.17.x-1.21.1、NeoForge 1.21.1/1.21.11
 - JDK 25：Fabric / NeoForge 26.x
 
 可显式传入 JDK 路径：
@@ -79,7 +81,7 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 
 构建完成后：
 
-- `scripts/validate-artifacts.ps1` 校验全部 21 个 jar、版本范围、图标、入口类、Java 字节码版本和 Mixin refmap。
+- `scripts/validate-artifacts.ps1` 校验全部 23 个 jar、版本范围、图标、入口类、Java 字节码版本和 Mixin refmap。
 - `scripts/collect-artifacts.ps1` 把普通 jar 收集到 `dist/` 并生成 `SHA256SUMS.txt`。
 
 ## GitHub Actions
@@ -87,15 +89,15 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 工作流位于 `.github/workflows/release.yml`，全部构建与发布均在 GitHub Actions 中完成。
 
 - push 到 `main`、pull request、手动运行：在 9 个独立 Windows runner 上并行构建各版本组。
-- 汇总 job：下载全部矩阵产物，强制校验恰好 21 个 jar，生成 `SHA256SUMS.txt`，再上传 `dist/` artifact。
+- 汇总 job：下载全部矩阵产物，强制校验恰好 23 个 jar，生成 `SHA256SUMS.txt`，再上传 `dist/` artifact。
 - push `v*` tag：构建、汇总和校验成功后创建或更新对应 GitHub Release。
 - 手动运行并开启 `publish`：使用 `gradle.properties` 中的版本创建或更新 `v<version>` Release。
 - tag 名必须与项目版本一致，例如项目版本为 `1.1.0` 时必须推送 `v1.1.0`。
-- Release 上传 21 个 jar 和 `SHA256SUMS.txt`，不会上传 sources/dev jar。
+- Release 上传 23 个 jar 和 `SHA256SUMS.txt`，不会上传 sources/dev jar。
 
 ## Modrinth 自动上传
 
-GitHub Actions 可在 GitHub Release 发布后自动向 Modrinth 上传 21 个版本条目。
+GitHub Actions 可在 GitHub Release 发布后自动向 Modrinth 上传 23 个版本条目。
 
 首次配置：
 
@@ -126,11 +128,11 @@ gh variable set MODRINTH_PROJECT_ID --repo voidcatcn/notkillable --body <项目I
 ## 实现方式
 
 - 1.13+：Brigadier 命令标签作为持久保护状态。
-- Fabric：命令注册与 `/kill` 拦截使用 Mixin。
-- Forge/NeoForge 1.17+：注册命令并监听 `LivingDeathEvent`，只识别 `genericKill` / `outOfWorld` 伤害来源。
-- Forge 1.14.x-1.16.x：使用对应时代的命令 API 与 Forge 事件适配。
-- 1.7.10 / 1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 与 `LivingDeathEvent`。
-- 所有版本都会重新注册 `/kill` 执行逻辑；仅当执行者与 protected 目标相同且 `selfkillable=true` 时传递线程级豁免标记。
+- Fabric：命令注册与 `/kill` 拦截使用 Mixin，并直接拦截 `LivingEntity.kill`。
+- Forge/NeoForge 1.17+：注册命令并覆盖 `/kill` 执行逻辑，不通过伤害来源猜测虚空或其他伤害。
+- Forge 1.14.x-1.16.x：使用对应时代的命令 API 覆盖 `/kill` 执行逻辑。
+- 1.7.10 / 1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 覆盖 `/kill` 执行逻辑。
+- Fabric 在自杀死时传递线程级豁免标记；Forge/NeoForge/旧版在命令执行前直接判断保护状态。
 
 ## 图标生成
 

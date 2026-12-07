@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)' apply false
+    id 'net.minecraftforge.gradle' version '6.0.54' apply false
 }
 
 def forgeVersionFor = { String mc ->
@@ -28,7 +28,8 @@ subprojects {
     group = rootProject.group
     version = rootProject.version
     def versionParts = project.name.tokenize('.')
-    base.archivesName = "notkillable-forge-${versionParts[0]}.${versionParts[1]}.x"
+    def archiveSeries = project.name == '1.21.1' ? '1.21.1' : "${versionParts[0]}.${versionParts[1]}.x"
+    base.archivesName = "notkillable-forge-${archiveSeries}"
 
     java {
         withSourcesJar()
@@ -98,7 +99,7 @@ subprojects {
         if (mc == '1.18.2') return '[1.18,1.19)'
         if (mc == '1.19.4') return '[1.19,1.20)'
         if (mc == '1.20.1') return '[1.20,1.21)'
-        if (mc == '1.21.1') return '[1.21,1.22)'
+        if (mc == '1.21.1') return '[1.21.1,1.21.2)'
         throw new GradleException("No Minecraft range mapped for ${mc}")
     }
     tasks.named('processResources', ProcessResources) {

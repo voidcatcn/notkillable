@@ -1,10 +1,7 @@
 package top.meali.notkillable;
 
 
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.util.DamageSource;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
@@ -24,20 +21,7 @@ public final class NotKillableForge1144 {
         KillCommandOverride.register(event.getCommandDispatcher());
     }
 
-    @SubscribeEvent
-    public void onLivingDeath(LivingDeathEvent event) {
-        if (!(event.getEntityLiving() instanceof ServerPlayerEntity)) {
-            return;
-        }
-        ServerPlayerEntity player = (ServerPlayerEntity) event.getEntityLiving();
-        DamageSource source = event.getSource();
-        if (NotKillableState.isProtected(player)
-                && NotKillableKillSource.isKillCommand(source)
-                && !SelfKillContext.isAllowed(player)) {
-            event.setCanceled(true);
-            player.setHealth(player.getMaxHealth());
-        }
-    }
+
 }
 
 

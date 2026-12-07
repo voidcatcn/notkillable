@@ -2,11 +2,16 @@ package top.meali.notkillable;
 
 import net.minecraft.util.DamageSource;
 
-/** 1.14.4 damage-source adapter. */
+/**
+ * @deprecated Damage-source matching cannot distinguish /kill from void damage.
+ *             Command interception is the supported protection path.
+ */
+@Deprecated
 public final class NotKillableKillSource {
     private NotKillableKillSource() {
     }
 
+    @Deprecated
     public static boolean isKillCommand(DamageSource source) {
         String id = source.getMsgId();
         return "genericKill".equals(id) || "outOfWorld".equals(id);

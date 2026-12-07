@@ -1,3 +1,4 @@
+﻿#Requires -Version 7.0
 param(
     [Parameter(Mandatory)]
     [string]$Project,
@@ -118,8 +119,8 @@ $RepositoryUrl/releases/tag/v$Version
     })
 }
 
-if ($Plans.Count -ne 21) {
-    throw "Expected 21 Modrinth version plans, found $($Plans.Count)"
+if ($Plans.Count -ne 23) {
+    throw "Expected 23 Modrinth version plans, found $($Plans.Count)"
 }
 
 if ($DryRun) {
