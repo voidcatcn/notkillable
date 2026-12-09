@@ -33,11 +33,10 @@ public final class KillCommandOverride {
                 continue;
             }
             Runnable action = () -> target.kill(source.getLevel());
-            if (executor == target && target instanceof ServerPlayer) {
-                SelfKillContext.runAllowed(target, action);
-            } else {
-                action.run();
-            }
+            boolean selfKillAllowed = executor == target
+                    && target instanceof ServerPlayer
+                    && NotKillableState.isSelfKillable((ServerPlayer) target);
+            SelfKillContext.runCommand(target, selfKillAllowed, action);
             killed++;
         }
         return killed;

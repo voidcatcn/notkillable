@@ -50,7 +50,10 @@ public final class KillCommandOverride extends CommandBase {
             }
         }
 
-        target.onKillCommand();
+        boolean selfKillAllowed = self
+                && target instanceof EntityPlayerMP
+                && NotKillableForge1122.isSelfKillable((EntityPlayerMP) target);
+        SelfKillContext.runCommand(target, selfKillAllowed, target::onKillCommand);
         notifyCommandListener(sender, this, "commands.kill.successful", target.getDisplayName());
     }
 

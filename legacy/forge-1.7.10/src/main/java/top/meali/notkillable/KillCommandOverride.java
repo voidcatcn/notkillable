@@ -50,7 +50,11 @@ public final class KillCommandOverride extends CommandBase {
             return;
         }
 
-        target.attackEntityFrom(DamageSource.outOfWorld, Float.MAX_VALUE);
+        boolean selfKillAllowed = self && NotKillableForge1710.isSelfKillable(target);
+        SelfKillContext.runCommand(
+                target,
+                selfKillAllowed,
+                () -> target.attackEntityFrom(DamageSource.outOfWorld, Float.MAX_VALUE));
         sender.addChatMessage(new ChatComponentTranslation("commands.kill.success"));
     }
 }

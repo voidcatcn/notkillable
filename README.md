@@ -89,6 +89,7 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 工作流位于 `.github/workflows/release.yml`，全部构建与发布均在 GitHub Actions 中完成。
 
 - push 到 `main`、pull request、手动运行：在 9 个独立 Windows runner 上并行构建各版本组。
+- `Test kill context` job：编译并运行 `SelfKillContext` 回归测试，验证嵌套上下文、自杀死豁免和线程泄漏。
 - 汇总 job：下载全部矩阵产物，强制校验恰好 23 个 jar，生成 `SHA256SUMS.txt`，再上传 `dist/` artifact。
 - push `v*` tag：构建、汇总和校验成功后创建或更新对应 GitHub Release。
 - 手动运行并开启 `publish`：使用 `gradle.properties` 中的版本创建或更新 `v<version>` Release。
@@ -129,10 +130,10 @@ gh variable set MODRINTH_PROJECT_ID --repo voidcatcn/notkillable --body <项目I
 
 - 1.13+：Brigadier 命令标签作为持久保护状态。
 - Fabric：命令注册与 `/kill` 拦截使用 Mixin，并直接拦截 `LivingEntity.kill`。
-- Forge/NeoForge 1.17+：注册命令并覆盖 `/kill` 执行逻辑，不通过伤害来源猜测虚空或其他伤害。
-- Forge 1.14.x-1.16.x：使用对应时代的命令 API 覆盖 `/kill` 执行逻辑。
-- 1.7.10 / 1.12.2：使用各自时代的 `ICommand` / `FMLServerStartingEvent` 覆盖 `/kill` 执行逻辑。
-- Fabric 在自杀死时传递线程级豁免标记；Forge/NeoForge/旧版在命令执行前直接判断保护状态。
+- Forge/NeoForge 1.17+：以最低优先级注册命令，并增加 `LivingDamageEvent` 检测；现代版本直接识别 `genericKill`，`outOfWorld` 只在命令上下文内识别。
+- Forge 1.14.x-1.16.x：命令覆盖 + `LivingDamageEvent` 命令上下文检测。
+- 1.7.10 / 1.12.2：命令覆盖 + `LivingHurtEvent` / `LivingDamageEvent` 命令上下文检测。
+- 所有命令击杀都会记录线程级目标上下文；只有显式 `selfkillable=true` 的自我击杀允许通过，虚空等普通 `outOfWorld` 伤害不会被误判。
 
 ## 图标生成
 

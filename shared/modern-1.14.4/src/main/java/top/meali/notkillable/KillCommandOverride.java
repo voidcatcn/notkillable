@@ -33,11 +33,10 @@ public final class KillCommandOverride {
                 continue;
             }
             Runnable action = target::kill;
-            if (executor == target && target instanceof ServerPlayerEntity) {
-                SelfKillContext.runAllowed(target, action);
-            } else {
-                action.run();
-            }
+            boolean selfKillAllowed = executor == target
+                    && target instanceof ServerPlayerEntity
+                    && NotKillableState.isSelfKillable((ServerPlayerEntity) target);
+            SelfKillContext.runCommand(target, selfKillAllowed, action);
             killed++;
         }
         return killed;

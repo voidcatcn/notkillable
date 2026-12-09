@@ -2,19 +2,24 @@ package top.meali.notkillable;
 
 import net.minecraft.world.damagesource.DamageSource;
 
-/**
- * @deprecated Damage-source matching cannot distinguish /kill from void damage.
- *             Command interception is the supported protection path.
- */
-@Deprecated
+/** Detects kill damage sources; out-of-world is only command-kill evidence, not void evidence. */
 public final class NotKillableKillSource {
     private NotKillableKillSource() {
     }
 
-    @Deprecated
     public static boolean isKillCommand(DamageSource source) {
-        String id = source.getMsgId();
-        return "genericKill".equals(id) || "outOfWorld".equals(id);
+        return isGenericKill(source) || isOutOfWorld(source);
+    }
+
+    public static boolean isGenericKill(DamageSource source) {
+        return "genericKill".equals(source.getMsgId());
+    }
+
+    public static boolean isOutOfWorld(DamageSource source) {
+        return "outOfWorld".equals(source.getMsgId());
+    }
+
+    public static boolean shouldCancel(DamageSource source, boolean commandKill, boolean selfKillAllowed) {
+        return !selfKillAllowed && (isGenericKill(source) || (commandKill && isKillCommand(source)));
     }
 }
-

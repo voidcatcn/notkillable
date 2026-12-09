@@ -59,6 +59,27 @@ jobs:
           git fetch --no-tags origin main
           git merge-base --is-ancestor HEAD origin/main
 
+  test:
+    name: Test kill context
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Test command kill context
+        shell: pwsh
+        run: ./scripts/test-self-kill-context.ps1
+
   build:
     name: Build ${{ matrix.group }}
     needs: prepare
@@ -217,7 +238,7 @@ jobs:
   release:
     name: Publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
-    needs: [prepare, assemble]
+    needs: [prepare, assemble, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
