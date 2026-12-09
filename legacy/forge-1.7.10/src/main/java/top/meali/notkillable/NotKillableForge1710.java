@@ -10,7 +10,7 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
 /** Forge 1.7.10 adapter. */
-@Mod(modid = NotKillableForge1710.MOD_ID, name = "NotKillable", version = "1.1.1")
+@Mod(modid = NotKillableForge1710.MOD_ID, name = "NotKillable", version = "1.1.2")
 public final class NotKillableForge1710 {
     static final String MOD_ID = "notkillable";
     static final String TAG = "notkillable";

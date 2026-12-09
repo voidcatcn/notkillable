@@ -3,7 +3,7 @@
     "modid": "notkillable",
     "name": "NotKillable",
     "description": "Prevents the vanilla /kill command from killing selected players.",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "logoFile": "notkillable.png",
     "mcversion": "1.7.10",
     "authorList": ["voidcatcn"]
