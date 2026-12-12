@@ -16,6 +16,12 @@ if ($Artifacts.Count -ne 23) {
     throw "产物清单应包含 23 项，实际为 $($Artifacts.Count) 项。"
 }
 
+foreach ($Artifact in $Artifacts) {
+    if ([string]$Artifact.loader -eq 'fabric' -and [string]$Artifact.minecraftRange -match '^\s*[\[(]') {
+        throw "Fabric Minecraft 范围必须使用版本谓词语法，不能使用 Maven 区间: $($Artifact.minecraftRange)"
+    }
+}
+
 $RootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd([System.IO.Path]::DirectorySeparatorChar)
 $ArtifactDirectoryFull = if ($ArtifactDirectory) { [System.IO.Path]::GetFullPath($ArtifactDirectory) } else { $null }
 $PropertiesText = Get-Content -LiteralPath (Join-Path $RootFull 'gradle.properties') -Raw

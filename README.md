@@ -4,7 +4,7 @@
 
 - Maven group：`top.meali`
 - Java 根包：`top.meali.notkillable`
-- 当前发布版本：`1.1.2`
+- 当前发布版本：`1.1.3`
 - 图标：使用 Minecraft 原版命令方块、barrier 纹理和 ascii 字体生成
 
 ## 功能
@@ -26,9 +26,9 @@
 
 | 加载器 | Minecraft | jar 名称前缀 |
 |---|---|---|
-| Fabric | 1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1、1.21.11、26.x | `notkillable-fabric-<系列>-1.1.2.jar` |
-| NeoForge | 1.21.1、1.21.11、26.x | `notkillable-neoforge-<系列>-1.1.2.jar` |
-| Forge | 1.7.10、1.12.2、1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1 | `notkillable-forge-<系列>-1.1.2.jar` |
+| Fabric | 1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1、1.21.11、26.x | `notkillable-fabric-<系列>-1.1.3.jar` |
+| NeoForge | 1.21.1、1.21.11、26.x | `notkillable-neoforge-<系列>-1.1.3.jar` |
+| Forge | 1.7.10、1.12.2、1.14.x、1.15.x、1.16.x、1.17.x、1.18.x、1.19.x、1.20.x、1.21.1 | `notkillable-forge-<系列>-1.1.3.jar` |
 
 合计 23 个发布产物。`scripts/artifacts.json` 是产物路径、版本范围和入口类的校验与发布清单。
 
@@ -93,7 +93,7 @@ CI 使用 `-Group` 把构建拆成 9 个并行任务；本地也可以只构建�
 - 汇总 job：下载全部矩阵产物，强制校验恰好 23 个 jar，生成 `SHA256SUMS.txt`，再上传 `dist/` artifact。
 - push `v*` tag：构建、汇总和校验成功后创建或更新对应 GitHub Release。
 - 手动运行并开启 `publish`：使用 `gradle.properties` 中的版本创建或更新 `v<version>` Release。
-- tag 名必须与项目版本一致，例如项目版本为 `1.1.2` 时必须推送 `v1.1.2`。
+- tag 名必须与项目版本一致，例如项目版本为 `1.1.3` 时必须推送 `v1.1.3`。
 - Release 上传 23 个 jar 和 `SHA256SUMS.txt`，不会上传 sources/dev jar。
 
 ## Modrinth 自动上传
@@ -119,7 +119,7 @@ gh variable set MODRINTH_PROJECT_ID --repo voidcatcn/notkillable --body <项目I
 ```powershell
 .\scripts\upload-modrinth.ps1 `
   -Project <项目ID或slug> `
-  -Version 1.1.2 `
+  -Version 1.1.3 `
   -ArtifactDirectory .\dist `
   -DryRun
 ```

@@ -21,17 +21,17 @@ def seriesFor = { String mc ->
 
 def minecraftRangeFor = { String mc ->
     switch (mc) {
-        case '1.14.4': return '[1.14,1.15)'
-        case '1.15.2': return '[1.15,1.16)'
-        case '1.16.5': return '[1.16,1.17)'
-        case '1.17.1': return '[1.17,1.18)'
-        case '1.18.2': return '[1.18,1.19)'
-        case '1.19.4': return '[1.19,1.20)'
-        case '1.20.1': return '[1.20,1.21)'
-        case '1.21.1': return '[1.21.1,1.21.2)'
-        case '1.21.11': return '[1.21.11,1.21.12)'
-        case '26.3': return '[26,27)'
-        default: return '[0,)'
+        case '1.14.4': return '>=1.14.0 <1.15.0'
+        case '1.15.2': return '>=1.15.0 <1.16.0'
+        case '1.16.5': return '>=1.16.0 <1.17.0'
+        case '1.17.1': return '>=1.17.0 <1.18.0'
+        case '1.18.2': return '>=1.18.0 <1.19.0'
+        case '1.19.4': return '>=1.19.0 <1.20.0'
+        case '1.20.1': return '>=1.20.0 <1.21.0'
+        case '1.21.1': return '>=1.21.1 <1.21.2'
+        case '1.21.11': return '>=1.21.11 <1.21.12'
+        case '26.3': return '>=26.0.0 <27.0.0'
+        default: return '*'
     }
 }
 def fabricLoaderFor = { String mc ->

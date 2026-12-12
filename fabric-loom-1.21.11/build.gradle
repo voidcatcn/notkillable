@@ -38,7 +38,7 @@ subprojects {
     }
 
     def modVersion = project.version.toString()
-    def minecraftRange = '[1.21.11,1.21.12)'
+    def minecraftRange = '>=1.21.11 <1.21.12'
     tasks.named('processResources', ProcessResources) {
         inputs.property('modVersion', modVersion)
         inputs.property('minecraftVersion', project.name)
